@@ -1,122 +1,334 @@
 "use client";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { fmtUSD, type ChangeRequest, type Invoice, type Project } from "@/lib/types";
+import { Card, EmptyState, Notice, StatusPill } from "@/components/ui";
+import { Copy, Loader2, MessageCircle, Plus, Receipt } from "lucide-react";
 
-export default function ProjectActions({ project: p, changes, invoices }: { project: Project; changes: ChangeRequest[]; invoices: Invoice[] }) {
+export default function ProjectActions({
+  project: p,
+  changes,
+  invoices,
+}: {
+  project: Project;
+  changes: ChangeRequest[];
+  invoices: Invoice[];
+}) {
   const router = useRouter();
   const [msg, setMsg] = useState("");
-  const [change, setChange] = useState({ title: "", description: "", extra_cost_usd: "200", extra_days: "2" });
+  const [msgTone, setMsgTone] = useState<"neutral" | "success" | "error">("neutral");
+  const [busy, setBusy] = useState<string | null>(null);
+  const [change, setChange] = useState({
+    title: "",
+    description: "",
+    extra_cost_usd: "200",
+    extra_days: "2",
+  });
   const [tax, setTax] = useState("0");
+  const [origin, setOrigin] = useState("");
+  useEffect(() => {
+    setOrigin(window.location.origin);
+  }, []);
 
-  const call = async (url: string, opts?: RequestInit) => {
-    const res = await fetch(url, opts);
-    const data = await res.json().catch(() => ({}));
-    setMsg(data.message ?? data.error ?? (res.ok ? "Done" : "Failed"));
-    if (res.ok) router.refresh();
+  const call = async (key: string, url: string, opts?: RequestInit) => {
+    setBusy(key);
+    try {
+      const res = await fetch(url, opts);
+      const data = await res.json().catch(() => ({}));
+      setMsg(data.message ?? data.error ?? (res.ok ? "Done" : "Failed"));
+      setMsgTone(res.ok ? "success" : "error");
+      if (res.ok) router.refresh();
+    } finally {
+      setBusy(null);
+    }
   };
 
-  const approvalUrl = p.scope_token
-    ? `${location.origin}/a/${p.scope_token}` : null;
+  const approvalUrl = p.scope_token && origin ? `${origin}/a/${p.scope_token}` : null;
+  const changeUrl = (token: string | null) => (token && origin ? `${origin}/c/${token}` : null);
+
+  const spin = (key: string) =>
+    busy === key ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : null;
 
   return (
     <div className="space-y-6">
-      {msg && <p className="rounded bg-zinc-100 p-2 text-sm">{msg}</p>}
+      {msg && (
+        <Notice tone={msgTone === "success" ? "success" : msgTone === "error" ? "error" : "neutral"}>
+          {msg}
+        </Notice>
+      )}
 
-      <section className="rounded border bg-white p-4 space-y-2">
-        <h2 className="font-semibold">Client approval link</h2>
-        <div className="flex flex-wrap gap-2">
-          <button className="rounded bg-black px-3 py-1.5 text-sm text-white"
-            onClick={() => call(`/api/projects/${p.id}/approve-link`, { method: "POST" })}>
+      {/* Approval link */}
+      <Card>
+        <h2 className="font-semibold text-zinc-950">Client approval link</h2>
+        <p className="mt-0.5 text-sm text-zinc-500">
+          Signed link, expires in 14 days, no client login needed.
+        </p>
+        <div className="mt-3 flex flex-wrap gap-2">
+          <button
+            disabled={busy !== null}
+            className="inline-flex items-center gap-2 rounded-xl bg-zinc-950 px-3.5 py-2 text-sm font-semibold text-white transition hover:bg-zinc-800 disabled:cursor-not-allowed disabled:opacity-60"
+            onClick={() => call("approve-link", `/api/projects/${p.id}/approve-link`, { method: "POST" })}
+          >
+            {spin("approve-link")}
             {approvalUrl ? "Regenerate link" : "Generate approval link"}
           </button>
           {approvalUrl && (
             <>
-              <button className="rounded border px-3 py-1.5 text-sm"
-                onClick={() => { navigator.clipboard.writeText(approvalUrl); setMsg("Link copied"); }}>Copy link</button>
-              <button className="rounded border px-3 py-1.5 text-sm"
-                onClick={() => call(`/api/projects/${p.id}/resend`, { method: "POST" })}>Resend / nudge</button>
-              <a className="rounded border px-3 py-1.5 text-sm"
+              <button
+                className="inline-flex items-center gap-1.5 rounded-xl border border-zinc-200 bg-white px-3.5 py-2 text-sm font-medium text-zinc-800 transition hover:bg-zinc-50"
+                onClick={() => {
+                  navigator.clipboard.writeText(approvalUrl);
+                  setMsg("Link copied to clipboard");
+                  setMsgTone("neutral");
+                }}
+              >
+                <Copy className="h-3.5 w-3.5" /> Copy link
+              </button>
+              <button
+                disabled={busy !== null}
+                className="inline-flex items-center gap-1.5 rounded-xl border border-zinc-200 bg-white px-3.5 py-2 text-sm font-medium text-zinc-800 transition hover:bg-zinc-50 disabled:opacity-60"
+                onClick={() => call("resend", `/api/projects/${p.id}/resend`, { method: "POST" })}
+              >
+                {spin("resend")} Resend / nudge
+              </button>
+              <a
+                className="inline-flex items-center gap-1.5 rounded-xl border border-zinc-200 bg-white px-3.5 py-2 text-sm font-medium text-zinc-800 transition hover:bg-zinc-50"
                 href={`https://wa.me/?text=${encodeURIComponent(`Hi ${p.client_name}! Please approve your project scope here: ${approvalUrl}`)}`}
-                target="_blank">Share via WhatsApp</a>
+                target="_blank"
+                rel="noreferrer"
+              >
+                <MessageCircle className="h-3.5 w-3.5" /> Share via WhatsApp
+              </a>
             </>
           )}
         </div>
-        {approvalUrl && <p className="break-all text-xs text-zinc-500">{approvalUrl} (expires 14 days, no login needed)</p>}
-        <div className="flex gap-2 text-sm">
-          <button className="rounded border px-3 py-1" onClick={() => call(`/api/projects/${p.id}/revision`, { method: "POST" })}>+ Log revision used</button>
-          <button className="rounded border px-3 py-1" onClick={() => call(`/api/projects/${p.id}/archive`, { method: "POST" })}>Archive (frees Free-tier slot)</button>
+        {approvalUrl && (
+          <p className="mt-2 break-all rounded-lg bg-zinc-50 p-2 text-xs text-zinc-500">{approvalUrl}</p>
+        )}
+        <div className="mt-3 flex flex-wrap gap-2 border-t border-zinc-100 pt-3 text-sm">
+          <button
+            disabled={busy !== null}
+            className="rounded-xl border border-zinc-200 px-3 py-1.5 text-sm text-zinc-700 transition hover:bg-zinc-50 disabled:opacity-60"
+            onClick={() => call("revision", `/api/projects/${p.id}/revision`, { method: "POST" })}
+          >
+            {busy === "revision" ? "Logging…" : "+ Log revision used"}
+          </button>
+          <button
+            disabled={busy !== null}
+            className="rounded-xl border border-zinc-200 px-3 py-1.5 text-sm text-zinc-700 transition hover:bg-zinc-50 disabled:opacity-60"
+            onClick={() => call("archive", `/api/projects/${p.id}/archive`, { method: "POST" })}
+          >
+            {busy === "archive" ? "Archiving…" : "Archive (frees Free-tier slot)"}
+          </button>
         </div>
-      </section>
+      </Card>
 
-      <section className="rounded border bg-white p-4 space-y-3">
-        <h2 className="font-semibold">Change requests ({changes.length})</h2>
-        <form className="grid gap-2" onSubmit={(e) => {
-          e.preventDefault();
-          call("/api/changes", { method: "POST", headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({ project_id: p.id, ...change, extra_cost_usd: Number(change.extra_cost_usd), extra_days: Number(change.extra_days) }) });
-        }}>
-          <input className="rounded border px-2 py-1 text-sm" placeholder="Title (e.g. Extra landing page)" required
-            value={change.title} onChange={(e) => setChange({ ...change, title: e.target.value })} />
-          <input className="rounded border px-2 py-1 text-sm" placeholder="Description"
-            value={change.description} onChange={(e) => setChange({ ...change, description: e.target.value })} />
-          <div className="flex gap-2">
-            <input className="w-full rounded border px-2 py-1 text-sm" type="number" min="0" step="0.01" placeholder="$ extra"
-              value={change.extra_cost_usd} onChange={(e) => setChange({ ...change, extra_cost_usd: e.target.value })} />
-            <input className="w-full rounded border px-2 py-1 text-sm" type="number" min="0" step="1" placeholder="days extra"
-              value={change.extra_days} onChange={(e) => setChange({ ...change, extra_days: e.target.value })} />
-            <button className="rounded bg-black px-3 py-1 text-sm text-white">Log + get link</button>
+      {/* Change requests */}
+      <Card>
+        <div className="flex items-center justify-between">
+          <h2 className="font-semibold text-zinc-950">Change requests ({changes.length})</h2>
+        </div>
+        <form
+          className="mt-3 grid gap-2 rounded-xl bg-zinc-50/70 p-3"
+          onSubmit={(e) => {
+            e.preventDefault();
+            call("change-new", "/api/changes", {
+              method: "POST",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify({
+                project_id: p.id,
+                ...change,
+                extra_cost_usd: Number(change.extra_cost_usd),
+                extra_days: Number(change.extra_days),
+              }),
+            });
+          }}
+        >
+          <label className="sr-only" htmlFor="change-title">Change title</label>
+          <input
+            id="change-title"
+            className="rounded-xl border border-zinc-200 bg-white px-3 py-2 text-sm placeholder:text-zinc-400 focus:border-lime-600 focus:outline-none focus:ring-2 focus:ring-lime-500/30"
+            placeholder="Title (e.g. Extra landing page)"
+            required
+            value={change.title}
+            onChange={(e) => setChange({ ...change, title: e.target.value })}
+          />
+          <label className="sr-only" htmlFor="change-desc">Change description</label>
+          <input
+            id="change-desc"
+            className="rounded-xl border border-zinc-200 bg-white px-3 py-2 text-sm placeholder:text-zinc-400 focus:border-lime-600 focus:outline-none focus:ring-2 focus:ring-lime-500/30"
+            placeholder="Description"
+            value={change.description}
+            onChange={(e) => setChange({ ...change, description: e.target.value })}
+          />
+          <div className="flex flex-col gap-2 sm:flex-row">
+            <label className="sr-only" htmlFor="change-cost">Extra cost USD</label>
+            <input
+              id="change-cost"
+              className="w-full rounded-xl border border-zinc-200 bg-white px-3 py-2 text-sm focus:border-lime-600 focus:outline-none focus:ring-2 focus:ring-lime-500/30"
+              type="number"
+              min="0"
+              step="0.01"
+              placeholder="$ extra"
+              value={change.extra_cost_usd}
+              onChange={(e) => setChange({ ...change, extra_cost_usd: e.target.value })}
+            />
+            <label className="sr-only" htmlFor="change-days">Extra days</label>
+            <input
+              id="change-days"
+              className="w-full rounded-xl border border-zinc-200 bg-white px-3 py-2 text-sm focus:border-lime-600 focus:outline-none focus:ring-2 focus:ring-lime-500/30"
+              type="number"
+              min="0"
+              step="1"
+              placeholder="days extra"
+              value={change.extra_days}
+              onChange={(e) => setChange({ ...change, extra_days: e.target.value })}
+            />
+            <button
+              disabled={busy === "change-new"}
+              className="inline-flex shrink-0 items-center justify-center gap-1.5 rounded-xl bg-zinc-950 px-4 py-2 text-sm font-semibold text-white transition hover:bg-zinc-800 disabled:cursor-not-allowed disabled:opacity-60"
+            >
+              {spin("change-new")} <Plus className="h-3.5 w-3.5" /> Log + get link
+            </button>
           </div>
         </form>
-        {changes.map((c) => (
-          <div key={c.id} className="rounded border p-3 text-sm">
-            <div className="flex justify-between"><strong>{c.title}</strong><span className="text-xs">{c.status}</span></div>
-            <p className="text-zinc-600">{fmtUSD(c.extra_cost_usd)} · +{c.extra_days}d</p>
-            {c.decline_note && <p className="text-xs text-red-600">Client declined: {c.decline_note} — edit & re-quote ↓</p>}
-            <div className="mt-1 flex flex-wrap gap-2">
-              {c.approval_token && c.status === "Awaiting Approval" && (
-                <>
-                  <button className="rounded border px-2 py-0.5 text-xs"
-                    onClick={() => { navigator.clipboard.writeText(`${location.origin}/c/${c.approval_token}`); setMsg("Change link copied"); }}>Copy change link</button>
-                  <a className="rounded border px-2 py-0.5 text-xs"
-                    href={`https://wa.me/?text=${encodeURIComponent(`Change order: ${c.title} — ${fmtUSD(c.extra_cost_usd)}, +${c.extra_days} days. Approve here: ${location.origin}/c/${c.approval_token}`)}`}
-                    target="_blank">WhatsApp</a>
-                </>
+
+        <div className="mt-3 space-y-2">
+          {changes.length === 0 && (
+            <EmptyState
+              title="No change requests yet"
+              body="When the client asks for “one more thing”, log it here with a price + timeline impact."
+            />
+          )}
+          {changes.map((c) => (
+            <div key={c.id} className="rounded-xl border border-zinc-200 p-3 text-sm">
+              <div className="flex items-center justify-between gap-2">
+                <strong className="text-zinc-950">{c.title}</strong>
+                <StatusPill status={c.status} />
+              </div>
+              {c.description && <p className="mt-0.5 text-zinc-600">{c.description}</p>}
+              <p className="mt-0.5 text-zinc-600">
+                {fmtUSD(c.extra_cost_usd)} · +{c.extra_days}d
+              </p>
+              {c.decline_note && (
+                <p className="mt-1 rounded-lg bg-red-50 p-2 text-xs text-red-700">
+                  Client declined: {c.decline_note} — edit &amp; re-quote ↓
+                </p>
               )}
-              {(c.status === "Declined" || c.status === "Draft Quote") && (
-                <button className="rounded border px-2 py-0.5 text-xs"
+              <div className="mt-2 flex flex-wrap gap-2">
+                {c.approval_token && c.status === "Awaiting Approval" && changeUrl(c.approval_token) && (
+                  <>
+                    <button
+                      className="inline-flex items-center gap-1 rounded-lg border border-zinc-200 px-2.5 py-1 text-xs font-medium text-zinc-700 hover:bg-zinc-50"
+                      onClick={() => {
+                        navigator.clipboard.writeText(changeUrl(c.approval_token)!);
+                        setMsg("Change link copied");
+                        setMsgTone("neutral");
+                      }}
+                    >
+                      <Copy className="h-3 w-3" /> Copy change link
+                    </button>
+                    <a
+                      className="inline-flex items-center gap-1 rounded-lg border border-zinc-200 px-2.5 py-1 text-xs font-medium text-zinc-700 hover:bg-zinc-50"
+                      href={`https://wa.me/?text=${encodeURIComponent(`Change order: ${c.title} — ${fmtUSD(c.extra_cost_usd)}, +${c.extra_days} days. Approve here: ${changeUrl(c.approval_token)}`)}`}
+                      target="_blank"
+                      rel="noreferrer"
+                    >
+                      WhatsApp
+                    </a>
+                  </>
+                )}
+                {(c.status === "Declined" || c.status === "Draft Quote") && (
+                  <button
+                    disabled={busy === `requote-${c.id}`}
+                    className="rounded-lg border border-zinc-200 px-2.5 py-1 text-xs font-medium text-zinc-700 hover:bg-zinc-50 disabled:opacity-60"
+                    onClick={() => {
+                      const cost = prompt("Re-quoted extra cost (USD)?", String(c.extra_cost_usd));
+                      if (cost === null) return;
+                      call(`requote-${c.id}`, `/api/changes/${c.id}/requote`, {
+                        method: "POST",
+                        headers: { "Content-Type": "application/json" },
+                        body: JSON.stringify({ extra_cost_usd: Number(cost) }),
+                      });
+                    }}
+                  >
+                    {busy === `requote-${c.id}` ? "Sending…" : "Re-quote → resend"}
+                  </button>
+                )}
+              </div>
+            </div>
+          ))}
+        </div>
+      </Card>
+
+      {/* Invoices */}
+      <Card>
+        <h2 className="font-semibold text-zinc-950">Invoices ({invoices.length})</h2>
+        <div className="mt-3 flex flex-wrap items-center gap-2 text-sm">
+          <label htmlFor="tax" className="text-zinc-600">
+            GST/tax %{" "}
+            <input
+              id="tax"
+              className="w-20 rounded-xl border border-zinc-200 px-2 py-1.5 text-sm focus:border-lime-600 focus:outline-none focus:ring-2 focus:ring-lime-500/30"
+              value={tax}
+              onChange={(e) => setTax(e.target.value)}
+              inputMode="decimal"
+            />
+          </label>
+          <button
+            disabled={busy === "invoice-new"}
+            className="inline-flex items-center gap-2 rounded-xl bg-lime-500 px-4 py-2 text-sm font-semibold text-zinc-950 transition hover:bg-lime-400 disabled:cursor-not-allowed disabled:opacity-60"
+            onClick={() =>
+              call("invoice-new", "/api/invoices", {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({ project_id: p.id, tax_percent: Number(tax) }),
+              })
+            }
+          >
+            {spin("invoice-new")} <Receipt className="h-4 w-4" /> Generate invoice
+          </button>
+        </div>
+        <div className="mt-3 space-y-2">
+          {invoices.length === 0 && (
+            <EmptyState
+              title="No invoices yet"
+              body="Invoices are built from the base scope + approved change orders only."
+            />
+          )}
+          {invoices.map((inv: Invoice) => (
+            <div
+              key={inv.id}
+              className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-zinc-200 p-3 text-sm"
+            >
+              <a href={`/invoices/${inv.id}`} className="hover:underline">
+                <strong className="text-zinc-950">{inv.number}</strong>
+                <span className="text-zinc-500"> · {fmtUSD(inv.total_usd)} · </span>
+                <StatusPill status={inv.status} />
+              </a>
+              {inv.status === "Unpaid" && (
+                <button
+                  disabled={busy === `pay-${inv.id}`}
+                  className="rounded-lg border border-zinc-200 px-2.5 py-1 text-xs font-medium text-zinc-700 hover:bg-zinc-50 disabled:opacity-60"
                   onClick={() => {
-                    const cost = prompt("Re-quoted extra cost (USD)?", String(c.extra_cost_usd));
-                    if (cost === null) return;
-                    call(`/api/changes/${c.id}/requote`, { method: "POST", headers: { "Content-Type": "application/json" },
-                      body: JSON.stringify({ extra_cost_usd: Number(cost) }) });
-                  }}>Re-quote → resend</button>
+                    const by = prompt("Logged as paid by (name)?", "me") ?? "me";
+                    call(`pay-${inv.id}`, `/api/invoices/${inv.id}/pay`, {
+                      method: "POST",
+                      headers: { "Content-Type": "application/json" },
+                      body: JSON.stringify({ paid_by: by }),
+                    });
+                  }}
+                >
+                  {busy === `pay-${inv.id}` ? "Saving…" : "Mark as Paid"}
+                </button>
               )}
             </div>
-          </div>
-        ))}
-      </section>
-
-      <section className="rounded border bg-white p-4 space-y-2">
-        <h2 className="font-semibold">Invoices ({invoices.length})</h2>
-        <div className="flex items-center gap-2 text-sm">
-          <label>GST/tax % <input className="w-20 rounded border px-2 py-1" value={tax} onChange={(e) => setTax(e.target.value)} /></label>
-          <button className="rounded bg-black px-3 py-1.5 text-white"
-            onClick={() => call("/api/invoices", { method: "POST", headers: { "Content-Type": "application/json" },
-              body: JSON.stringify({ project_id: p.id, tax_percent: Number(tax) }) })}>Generate invoice</button>
+          ))}
         </div>
-        {invoices.map((inv) => (
-          <div key={inv.id} className="flex items-center justify-between rounded border p-2 text-sm">
-            <a href={`/invoices/${inv.id}`} className="hover:underline"><strong>{inv.number}</strong> · {fmtUSD(inv.total_usd)} · {inv.status}</a>
-            {inv.status === "Unpaid" && (
-              <button className="rounded border px-2 py-0.5 text-xs"
-                onClick={() => { const by = prompt("Logged as paid by (name)?", "me") ?? "me"; call(`/api/invoices/${inv.id}/pay`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ paid_by: by }) }); }}>
-                Mark as Paid</button>
-            )}
-          </div>
-        ))}
-        <p className="text-xs text-zinc-500">Razorpay payment link: stubbed in Phase 1 (shows placeholder on invoice).</p>
-      </section>
+        <p className="mt-3 text-xs text-zinc-500">
+          Razorpay payment link: stubbed in Phase 1 (shows placeholder on invoice).
+        </p>
+      </Card>
     </div>
   );
 }
