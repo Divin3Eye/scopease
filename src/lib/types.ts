@@ -1,0 +1,64 @@
+export const STATUSES = [
+  "Draft",
+  "Awaiting Approval",
+  "Active",
+  "Ready to Invoice",
+  "Completed",
+] as const;
+export type ProjectStatus = (typeof STATUSES)[number];
+
+export const CHANGE_STATUSES = [
+  "Draft Quote",
+  "Awaiting Approval",
+  "Approved",
+  "Declined",
+] as const;
+
+export type Project = {
+  id: string;
+  owner_id: string;
+  client_name: string;
+  client_email: string;
+  scope_text: string;
+  base_price_usd: number;
+  currency: "USD";
+  revisions_included: number;
+  revisions_used: number;
+  status: ProjectStatus;
+  scope_token: string | null;
+  scope_token_expires_at: string | null;
+  scope_approved_at: string | null;
+  archived: boolean;
+  created_at: string;
+};
+
+export type ChangeRequest = {
+  id: string;
+  project_id: string;
+  title: string;
+  description: string;
+  extra_cost_usd: number;
+  extra_days: number;
+  status: (typeof CHANGE_STATUSES)[number];
+  decline_note: string | null;
+  approval_token: string | null;
+  approval_token_expires_at: string | null;
+  decided_at: string | null;
+  created_at: string;
+};
+
+export type Invoice = {
+  id: string;
+  project_id: string;
+  number: string;
+  subtotal_usd: number;
+  tax_percent: number;
+  total_usd: number;
+  status: "Unpaid" | "Paid";
+  paid_at: string | null;
+  paid_by: string | null;
+  razorpay_link: string | null;
+};
+
+export const fmtUSD = (n: number | string) =>
+  `$${Number(n).toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
