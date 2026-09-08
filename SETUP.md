@@ -21,7 +21,7 @@ npm run dev                  # http://localhost:3000
    (NEXT_PUBLIC_SUPABASE_URL, NEXT_PUBLIC_SUPABASE_ANON_KEY, SUPABASE_SERVICE_ROLE_KEY).
 2. **Run schema** — Supabase Dashboard → SQL Editor → paste `supabase/schema.sql` → Run (creates profiles/projects/change_requests/invoices/approval_snapshots + sequence + RLS + free-tier trigger).
 3. **Storage bucket** — Storage → New bucket `snapshots` (private). Phase 1 stores frozen snapshots as DB rows; the bucket is for Phase-2 PDFs.
-4. **Auth** — Authentication → Providers → enable Email (magic link) + Google (add OAuth client ID/secret). Add `http://localhost:3000` and your Vercel URL to Auth → URL Configuration → Redirect URLs.
+4. **Auth** — Authentication → Providers → enable Email (magic link; confirm "Confirm email" ON if you want verified signups, either works with the `/auth/callback` route) + Google (add OAuth client ID/secret). Add these to Auth → URL Configuration → Redirect URLs: `http://localhost:3000/auth/callback` and `https://YOUR-VERCEL-URL/auth/callback`. Set Site URL to your Vercel URL in prod.
 5. **Token secret** — generate (`openssl rand -base64 32`) → `APPROVAL_TOKEN_SECRET` in `.env.local` AND Vercel env. Set `NEXT_PUBLIC_APP_URL` to `http://localhost:3000` locally / your Vercel URL in prod.
 6. **Vercel** — https://vercel.com → Add New Project → import repo/folder → add the 5 env vars above → Deploy.
 

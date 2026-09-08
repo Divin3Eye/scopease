@@ -1,5 +1,7 @@
 import type { Metadata } from "next";
 import "./globals.css";
+import { isSupabaseConfigured, supabaseServer } from "@/lib/supabase";
+import { SignOutButton } from "@/components/auth-buttons";
 
 export const metadata: Metadata = {
   title: "Scopease — stop losing money to scope creep",
@@ -18,7 +20,19 @@ export const metadata: Metadata = {
   },
 };
 
-export default function RootLayout({ children }: { children: React.ReactNode }) {
+export default async function RootLayout({ children }: { children: React.ReactNode }) {
+  let userEmail: string | null = null;
+  if (isSupabaseConfigured()) {
+    try {
+      const sb = await supabaseServer();
+      const {
+        data: { user },
+      } = await sb.auth.getUser();
+      userEmail = user?.email ?? null;
+    } catch {
+      userEmail = null;
+    }
+  }
   return (
     <html lang="en">
       <body className="min-h-screen bg-zinc-50 text-zinc-900 antialiased">
@@ -35,18 +49,38 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
               <span className="text-base font-bold tracking-tight text-zinc-950">Scopease</span>
             </a>
             <nav className="flex items-center gap-1 text-sm" aria-label="Primary">
-              <a href="/dashboard" className="rounded-lg px-3 py-1.5 text-zinc-600 hover:bg-zinc-100 hover:text-zinc-950">
-                Dashboard
-              </a>
-              <a href="/projects/new" className="hidden rounded-lg px-3 py-1.5 text-zinc-600 hover:bg-zinc-100 hover:text-zinc-950 sm:inline">
-                New project
-              </a>
-              <a
-                href="/login"
-                className="ml-1 rounded-xl bg-zinc-950 px-3.5 py-1.5 font-medium text-white hover:bg-zinc-800"
-              >
-                Login
-              </a>
+              {userEmail ? (
+                <>
+                  <a href="/dashboard" className="rounded-lg px-3 py-1.5 text-zinc-600 hover:bg-zinc-100 hover:text-zinc-950">
+                    Dashboard
+                  </a>
+                  <a href="/projects/new" className="hidden rounded-lg px-3 py-1.5 text-zinc-600 hover:bg-zinc-100 hover:text-zinc-950 sm:inline">
+                    New project
+                  </a>
+                  <span className="hidden max-w-40 truncate px-2 text-xs text-zinc-400 md:inline" title={userEmail}>
+                    {userEmail}
+                  </span>
+                  <SignOutButton />
+                </>
+              ) : (
+                <>
+                  <a href="/dashboard" className="rounded-lg px-3 py-1.5 text-zinc-600 hover:bg-zinc-100 hover:text-zinc-950">
+                    Dashboard
+                  </a>
+                  <a
+                    href="/login"
+                    className="rounded-lg px-3 py-1.5 text-zinc-600 hover:bg-zinc-100 hover:text-zinc-950"
+                  >
+                    Login
+                  </a>
+                  <a
+                    href="/projects/new"
+                    className="ml-1 rounded-xl bg-zinc-950 px-3.5 py-1.5 font-medium text-white hover:bg-zinc-800"
+                  >
+                    Start free
+                  </a>
+                </>
+              )}
             </nav>
           </div>
         </header>
