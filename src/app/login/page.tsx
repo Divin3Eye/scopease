@@ -1,7 +1,19 @@
 "use client";
+
 import { createBrowserClient } from "@supabase/ssr";
-import { useState } from "react";
-import { Button, Card, Input, Notice, PageHeader } from "@/components/ui";
+import { useRouter, useSearchParams } from "next/navigation";
+import { Suspense, useEffect, useMemo, useState } from "react";
+import {
+  ArrowRight,
+  BadgeCheck,
+  FileCheck2,
+  KeyRound,
+  Link2,
+  Loader2,
+  MailCheck,
+  Receipt,
+} from "lucide-react";
+import { Button, Card, Input, Notice } from "@/components/ui";
 
 const configured = Boolean(
   process.env.NEXT_PUBLIC_SUPABASE_URL &&
@@ -9,53 +21,183 @@ const configured = Boolean(
     !process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY.includes("paste-")
 );
 
-export default function LoginPage() {
-  const [email, setEmail] = useState("");
-  const [sent, setSent] = useState(false);
-  const [loading, setLoading] = useState(false);
-  const [error, setError] = useState("");
-  const supabase = createBrowserClient(
-    process.env.NEXT_PUBLIC_SUPABASE_URL ?? "https://placeholder.supabase.co",
-    process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY ?? "placeholder"
+type Mode = "magic" | "password" | "signup";
+
+const MODES: { id: Mode; label: string }[] = [
+  { id: "magic", label: "Magic link" },
+  { id: "password", label: "Password" },
+  { id: "signup", label: "Create account" },
+];
+
+function LoginInner() {
+  const router = useRouter();
+  const params = useSearchParams();
+  const supabase = useMemo(
+    () =>
+      createBrowserClient(
+        process.env.NEXT_PUBLIC_SUPABASE_URL ?? "https://placeholder.supabase.co",
+        process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY ?? "placeholder"
+      ),
+    []
   );
+
+  const [mode, setMode] = useState<Mode>("magic");
+  const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
+  const [loading, setLoading] = useState<"none" | "magic" | "password" | "google">("none");
+  const [sent, setSent] = useState(false);
+  const [error, setError] = useState(params.get("error") ?? "");
+
+  // Already signed in? Skip the form entirely.
+  useEffect(() => {
+    if (!configured) return;
+    supabase.auth.getSession().then(({ data }) => {
+      if (data.session) router.replace("/dashboard");
+    });
+  }, [router, supabase]);
 
   if (!configured)
     return (
       <div className="mx-auto max-w-md space-y-4">
-        <PageHeader title="Freelancer login" sub="Magic link or Google via Supabase Auth." />
+        <h1 className="text-2xl font-bold tracking-tight text-zinc-950">Freelancer login</h1>
         <Notice tone="warn">
-          Supabase not configured — copy <code>.env.example</code> to <code>.env.local</code>, fill
-          in your Supabase URL + anon key, then restart the dev server (see SETUP.md).
+          Supabase is not configured — copy <code>.env.example</code> to{" "}
+          <code>.env.local</code>, fill in <code>NEXT_PUBLIC_SUPABASE_URL</code> +{" "}
+          <code>NEXT_PUBLIC_SUPABASE_ANON_KEY</code>, then restart the dev server (see
+          SETUP.md).
         </Notice>
       </div>
     );
 
+  const callbackUrl = () => `${location.origin}/auth/callback?next=/dashboard`;
+
+  async function sendMagicLink(e: React.FormEvent) {
+    e.preventDefault();
+    setLoading("magic");
+    setError("");
+    const { error: err } = await supabase.auth.signInWithOtp({
+      email: email.trim(),
+      options: { emailRedirectTo: callbackUrl() },
+    });
+    setLoading("none");
+    if (err) setError(err.message);
+    else setSent(true);
+  }
+
+  async function signInPassword(e: React.FormEvent) {
+    e.preventDefault();
+    setLoading("password");
+    setError("");
+    const { error: err } = await supabase.auth.signInWithPassword({
+      email: email.trim(),
+      password,
+    });
+    setLoading("none");
+    if (err) setError(err.message);
+    else router.push("/dashboard");
+  }
+
+  async function signUp(e: React.FormEvent) {
+    e.preventDefault();
+    setLoading("password");
+    setError("");
+    const { data, error: err } = await supabase.auth.signUp({
+      email: email.trim(),
+      password,
+      options: { emailRedirectTo: callbackUrl() },
+    });
+    setLoading("none");
+    if (err) {
+      setError(err.message);
+      return;
+    }
+    // Email confirmation ON → no session yet, user must click the link.
+    if (!data.session) setSent(true);
+    else router.push("/dashboard");
+  }
+
+  async function signInGoogle() {
+    setLoading("google");
+    setError("");
+    const { error: err } = await supabase.auth.signInWithOAuth({
+      provider: "google",
+      options: { redirectTo: callbackUrl() },
+    });
+    setLoading("none");
+    if (err) setError(err.message);
+  }
+
   return (
-    <div className="mx-auto max-w-md space-y-5">
-      <PageHeader title="Freelancer login" sub="Magic link (email) or Google — handled by Supabase Auth." />
-      <Card>
+    <div className="mx-auto grid w-full max-w-4xl gap-0 overflow-hidden rounded-2xl border border-zinc-200 bg-white shadow-[0_24px_60px_-30px_rgb(0_0_0/0.3)] md:grid-cols-[1.1fr_0.9fr]">
+      {/* Form side */}
+      <div className="p-6 md:p-8">
+        <p className="flex items-center gap-2 text-base font-bold tracking-tight text-zinc-950">
+          <span aria-hidden className="h-3.5 w-3.5 rounded-full bg-lime-500 ring-2 ring-lime-200" />
+          Scopease
+        </p>
+        <h1 className="mt-3 text-2xl font-bold tracking-tight text-zinc-950">
+          Welcome back
+        </h1>
+        <p className="mt-1 text-sm text-zinc-500">
+          Log in to lock scopes, approve change orders, and invoice.
+        </p>
+
+        {/* Mode tabs */}
+        <div
+          role="tablist"
+          aria-label="Login method"
+          className="mt-5 grid grid-cols-3 gap-1 rounded-xl bg-zinc-100 p-1 text-sm"
+        >
+          {MODES.map((m) => (
+            <button
+              key={m.id}
+              role="tab"
+              aria-selected={mode === m.id}
+              onClick={() => {
+                setMode(m.id);
+                setError("");
+                setSent(false);
+              }}
+              className={`rounded-lg px-2 py-2 font-medium transition ${
+                mode === m.id
+                  ? "bg-white text-zinc-950 shadow-sm"
+                  : "text-zinc-500 hover:text-zinc-800"
+              }`}
+            >
+              {m.label}
+            </button>
+          ))}
+        </div>
+
+        {error && (
+          <Notice tone="error" className="mt-4">
+            {error === "no_code"
+              ? "That login link was invalid — please request a fresh one."
+              : error}
+          </Notice>
+        )}
+
         {sent ? (
-          <Notice tone="success">Check your email for the magic link — it lands in a minute or two.</Notice>
-        ) : (
-          <form
-            className="space-y-3"
-            onSubmit={async (e) => {
-              e.preventDefault();
-              setLoading(true);
-              setError("");
-              const { error: err } = await supabase.auth.signInWithOtp({
-                email,
-                options: { emailRedirectTo: `${location.origin}/dashboard` },
-              });
-              setLoading(false);
-              if (err) {
-                setError(err.message);
-                return;
-              }
-              setSent(true);
-            }}
-          >
-            {error && <Notice tone="error">{error}</Notice>}
+          <div className="mt-4 space-y-3">
+            <Notice tone="success">
+              <span className="flex items-start gap-2">
+                <MailCheck className="mt-0.5 h-4 w-4 shrink-0" />
+                <span>
+                  Check <strong>{email}</strong> for the login link — it arrives in a
+                  minute or two. Click it on <strong>this device</strong> to finish
+                  signing in.
+                </span>
+              </span>
+            </Notice>
+            <button
+              onClick={() => setSent(false)}
+              className="text-sm font-medium text-zinc-600 underline-offset-4 hover:text-zinc-950 hover:underline"
+            >
+              Use a different email
+            </button>
+          </div>
+        ) : mode === "magic" ? (
+          <form onSubmit={sendMagicLink} className="mt-4 space-y-3">
             <Input
               id="login-email"
               label="Email address"
@@ -66,19 +208,158 @@ export default function LoginPage() {
               onChange={(e) => setEmail(e.target.value)}
               required
             />
-            <Button loading={loading} variant="dark" className="w-full" size="lg">
-              {loading ? "Sending…" : "Send magic link"}
+            <Button
+              variant="dark"
+              size="lg"
+              className="w-full"
+              loading={loading === "magic"}
+            >
+              {loading === "magic" ? "Sending…" : "Send magic link"}
+              {loading !== "magic" && <ArrowRight className="h-4 w-4" />}
+            </Button>
+            <p className="text-xs text-zinc-500">
+              No password needed — we email you a one-click sign-in link.
+            </p>
+          </form>
+        ) : (
+          <form
+            onSubmit={mode === "password" ? signInPassword : signUp}
+            className="mt-4 space-y-3"
+          >
+            <Input
+              id="login-email"
+              label="Email address"
+              type="email"
+              autoComplete="email"
+              placeholder="you@studio.com"
+              value={email}
+              onChange={(e) => setEmail(e.target.value)}
+              required
+            />
+            <Input
+              id="login-password"
+              label="Password"
+              type="password"
+              autoComplete={mode === "password" ? "current-password" : "new-password"}
+              placeholder={mode === "password" ? "Your password" : "Min. 6 characters"}
+              value={password}
+              onChange={(e) => setPassword(e.target.value)}
+              minLength={6}
+              required
+            />
+            <Button
+              variant="dark"
+              size="lg"
+              className="w-full"
+              loading={loading === "password"}
+            >
+              {loading === "password" ? (
+                "Please wait…"
+              ) : mode === "password" ? (
+                <>
+                  <KeyRound className="h-4 w-4" /> Log in
+                </>
+              ) : (
+                <>
+                  Create account <ArrowRight className="h-4 w-4" />
+                </>
+              )}
             </Button>
           </form>
         )}
-        <button
-          className="mt-3 w-full rounded-xl border border-zinc-200 bg-white px-4 py-2.5 text-sm font-medium text-zinc-800 transition hover:bg-zinc-50"
-          onClick={() => supabase.auth.signInWithOAuth({ provider: "google" })}
-        >
-          Continue with Google
-        </button>
-      </Card>
-      <p className="text-center text-xs text-zinc-500">Clients never log in — they use signed approval links.</p>
+
+        {!sent && (
+          <>
+            <div className="my-5 flex items-center gap-3 text-xs text-zinc-400">
+              <span className="h-px flex-1 bg-zinc-200" /> or{" "}
+              <span className="h-px flex-1 bg-zinc-200" />
+            </div>
+            <Button
+              variant="secondary"
+              size="lg"
+              className="w-full"
+              onClick={signInGoogle}
+              loading={loading === "google"}
+            >
+              {loading === "google" ? (
+                <Loader2 className="h-4 w-4 animate-spin" />
+              ) : (
+                <svg aria-hidden className="h-4 w-4" viewBox="0 0 24 24">
+                  <path
+                    fill="#4285F4"
+                    d="M23.5 12.3c0-.9-.1-1.5-.3-2.3H12v4.5h6.5c0 1.1-.7 2.7-2.1 3.8l-.1.1 3 2.4 3.1 2.4c2-1.9 3.1-4.6 3.1-7.9z"
+                  />
+                  <path
+                    fill="#34A853"
+                    d="M12 24c3.2 0 5.9-1.1 7.9-2.9l-3.8-2.9c-1 .7-2.4 1.2-4.1 1.2-3.1 0-5.8-2.1-6.8-5l-3.9 3.1-.1.1C3.2 21.5 7.3 24 12 24z"
+                  />
+                  <path
+                    fill="#FBBC05"
+                    d="M5.2 14.4c-.2-.7-.4-1.5-.4-2.4s.1-1.7.4-2.4l-.1-.1-3.8-3C.5 8.2 0 10 0 12s.5 3.8 1.3 5.5l3.9-3.1z"
+                  />
+                  <path
+                    fill="#EA4335"
+                    d="M12 4.7c1.8 0 3 .8 3.7 1.4l3.3-3.2C17.9 1.1 15.2 0 12 0 7.3 0 3.2 2.5 1.3 6.5l3.9 3.2c1-2.9 3.7-5 6.8-5z"
+                  />
+                </svg>
+              )}
+              Continue with Google
+            </Button>
+            <p className="mt-4 text-center text-xs text-zinc-500">
+              Clients never log in — they use signed approval links.
+            </p>
+          </>
+        )}
+      </div>
+
+      {/* Pitch side */}
+      <aside className="hidden flex-col justify-between gap-6 bg-zinc-950 p-8 text-white md:flex">
+        <div>
+          <p className="text-xs font-semibold uppercase tracking-widest text-lime-400">
+            Why freelancers log in
+          </p>
+          <ul className="mt-4 space-y-4 text-sm">
+            <li className="flex gap-3">
+              <Link2 className="mt-0.5 h-4 w-4 shrink-0 text-lime-400" />
+              <span className="text-zinc-200">
+                <strong className="text-white">Lock scope</strong> with one-click
+                client approval links — no client login needed.
+              </span>
+            </li>
+            <li className="flex gap-3">
+              <FileCheck2 className="mt-0.5 h-4 w-4 shrink-0 text-lime-400" />
+              <span className="text-zinc-200">
+                <strong className="text-white">Price every extra</strong> as a change
+                order with +$ and +days impact.
+              </span>
+            </li>
+            <li className="flex gap-3">
+              <Receipt className="mt-0.5 h-4 w-4 shrink-0 text-lime-400" />
+              <span className="text-zinc-200">
+                <strong className="text-white">Invoice approved work only</strong> —
+                auto-numbered, tax-aware, print to PDF.
+              </span>
+            </li>
+          </ul>
+        </div>
+        <figure className="rounded-xl border border-white/10 bg-white/5 p-4 text-sm">
+          <blockquote className="text-zinc-200">
+            “Finally charged for round 6 instead of eating it.”
+          </blockquote>
+          <figcaption className="mt-2 flex items-center gap-2 text-xs text-zinc-400">
+            <BadgeCheck className="h-4 w-4 text-lime-400" /> Freelancer, first paid
+            invoice via Scopease
+          </figcaption>
+        </figure>
+      </aside>
     </div>
+  );
+}
+
+export default function LoginPage() {
+  return (
+    <Suspense>
+      <LoginInner />
+    </Suspense>
   );
 }
