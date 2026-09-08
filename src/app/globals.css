@@ -34,7 +34,11 @@ html {
   *::before,
   *::after {
     animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
+  }
+  .animate-marquee {
+    animation: none !important;
   }
 }
 
@@ -82,6 +86,16 @@ body {
 .dot-wash {
   background-image: radial-gradient(rgb(217 217 217 / 0.55) 1px, transparent 1px);
   background-size: 14px 14px;
+}
+
+/* Kinetic marquee — award-style type band, pure CSS */
+@keyframes marquee {
+  to {
+    transform: translateX(-50%);
+  }
+}
+.animate-marquee {
+  animation: marquee 28s linear infinite;
 }
 
 @media print {
