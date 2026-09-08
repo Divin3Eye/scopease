@@ -56,6 +56,17 @@ function LoginInner() {
     });
   }, [router, supabase]);
 
+  const rawError = params.get("error") ?? "";
+  const friendlyError = (() => {
+    if (!rawError && !error) return "";
+    const msg = error || rawError;
+    if (/expired|already been used|invalid.*code|code verifier|no_code/i.test(msg))
+      return "That login link is expired, already used, or was opened in a different browser. Request a fresh link below and open it on this device.";
+    if (msg === "not_configured")
+      return "Login isn't finished on the server yet — the app owner needs to set the Supabase keys (see SETUP.md).";
+    return msg;
+  })();
+
   if (!configured)
     return (
       <div className="mx-auto max-w-md space-y-4">
@@ -169,13 +180,7 @@ function LoginInner() {
           ))}
         </div>
 
-        {error && (
-          <Notice tone="error" className="mt-4">
-            {error === "no_code"
-              ? "That login link was invalid — please request a fresh one."
-              : error}
-          </Notice>
-        )}
+        {friendlyError && <Notice tone="error" className="mt-4">{friendlyError}</Notice>}
 
         {sent ? (
           <div className="mt-4 space-y-3">
