@@ -58,7 +58,7 @@ export default function NewProject() {
               </label>
               <input
                 id="client_name"
-                className="w-full rounded-xl border border-zinc-200 px-3 py-2 text-sm placeholder:text-zinc-400 focus:border-lime-600 focus:outline-none focus:ring-2 focus:ring-lime-500/30"
+                className="w-full rounded-xl border border-zinc-200 px-3 py-2 text-sm placeholder:text-zinc-400 focus:border-iris-pulse focus:outline-none focus:ring-2 focus:ring-iris-pulse/25"
                 placeholder="Acme Co"
                 required
                 value={form.client_name}
@@ -71,7 +71,7 @@ export default function NewProject() {
               </label>
               <input
                 id="client_email"
-                className="w-full rounded-xl border border-zinc-200 px-3 py-2 text-sm placeholder:text-zinc-400 focus:border-lime-600 focus:outline-none focus:ring-2 focus:ring-lime-500/30"
+                className="w-full rounded-xl border border-zinc-200 px-3 py-2 text-sm placeholder:text-zinc-400 focus:border-iris-pulse focus:outline-none focus:ring-2 focus:ring-iris-pulse/25"
                 placeholder="sam@acme.co"
                 type="email"
                 required
@@ -86,7 +86,7 @@ export default function NewProject() {
             </label>
             <textarea
               id="scope_text"
-              className="min-h-32 w-full rounded-xl border border-zinc-200 px-3 py-2 text-sm placeholder:text-zinc-400 focus:border-lime-600 focus:outline-none focus:ring-2 focus:ring-lime-500/30"
+              className="min-h-32 w-full rounded-xl border border-zinc-200 px-3 py-2 text-sm placeholder:text-zinc-400 focus:border-iris-pulse focus:outline-none focus:ring-2 focus:ring-iris-pulse/25"
               rows={6}
               placeholder={"5-page marketing site\n• Home, About, Pricing, Blog, Contact\n• Copy + launch included"}
               required
@@ -102,7 +102,7 @@ export default function NewProject() {
               </label>
               <input
                 id="base_price_usd"
-                className="w-full rounded-xl border border-zinc-200 px-3 py-2 text-sm focus:border-lime-600 focus:outline-none focus:ring-2 focus:ring-lime-500/30"
+                className="w-full rounded-xl border border-zinc-200 px-3 py-2 text-sm focus:border-iris-pulse focus:outline-none focus:ring-2 focus:ring-iris-pulse/25"
                 type="number"
                 min="0"
                 step="0.01"
@@ -117,7 +117,7 @@ export default function NewProject() {
               </label>
               <input
                 id="revisions_included"
-                className="w-full rounded-xl border border-zinc-200 px-3 py-2 text-sm focus:border-lime-600 focus:outline-none focus:ring-2 focus:ring-lime-500/30"
+                className="w-full rounded-xl border border-zinc-200 px-3 py-2 text-sm focus:border-iris-pulse focus:outline-none focus:ring-2 focus:ring-iris-pulse/25"
                 type="number"
                 min="0"
                 step="1"

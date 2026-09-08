@@ -4,11 +4,9 @@ import {
   BadgeCheck,
   FileCheck,
   FileText,
-  LayoutDashboard,
   Link2,
   Lock,
   Receipt,
-  ShieldCheck,
 } from "lucide-react";
 import { FadeUp, HeroArt } from "@/components/landing-motion";
 
@@ -66,12 +64,7 @@ const features = [
   {
     icon: Receipt,
     title: "Invoices from approved work only",
-    body: "Auto-numbered INV-001…, GST/tax % field, clean print stylesheet. Razorpay placeholder ready.",
-  },
-  {
-    icon: LayoutDashboard,
-    title: "Dashboard with 5 honest statuses",
-    body: "Draft → Awaiting Approval → Active → Ready to Invoice → Completed. Free tier: 1 active project.",
+    body: "Auto-numbered INV-001…, tax % field, clean print stylesheet. Five honest statuses from draft to paid.",
   },
 ];
 
@@ -101,51 +94,57 @@ const faqs = [
 export default function Landing() {
   return (
     <div className="-mx-4 -mt-8 md:-mt-12">
-      {/* HERO */}
-      <section className="border-b border-zinc-200 bg-gradient-to-b from-lime-100/70 via-white to-zinc-50">
+      {/* HERO — two-column split, editorial serif left, product mockup right */}
+      <section className="bg-canvas">
         <div className="mx-auto grid w-full max-w-6xl items-center gap-10 px-4 pb-14 pt-12 md:grid-cols-2 md:pb-20 md:pt-20">
           <div>
-            <p className="inline-flex items-center gap-2 rounded-full border border-lime-300 bg-white px-3 py-1 text-xs font-semibold text-lime-800">
-              <ShieldCheck className="h-3.5 w-3.5" /> Built for freelancers fighting scope creep
+            <p className="inline-flex items-center gap-2 rounded-full border border-obsidian-ink/10 bg-canvas px-3 py-1 text-xs font-medium text-obsidian-ink">
+              <span aria-hidden className="h-1.5 w-1.5 rounded-full bg-iris-pulse" />
+              Built for freelancers fighting scope creep
             </p>
-            <h1 className="mt-4 text-4xl font-bold leading-[1.05] tracking-tight text-zinc-950 md:text-6xl">
-              Stop losing money to <span className="bg-lime-300 px-1">“just one more thing.”</span>
+            <h1 className="font-display mt-4 text-[52px] leading-[1.07] text-obsidian-ink md:text-[56px]">
+              Stop losing money to “just one more thing.”
             </h1>
-            <p className="mt-4 max-w-lg text-base text-zinc-600 md:text-lg">
+            <p className="mt-4 max-w-lg text-lg text-fog">
               Scopease locks the original scope with one-click client approval, turns every new
               request into a priced change order, and invoices only approved work.
             </p>
             <div className="mt-6 flex flex-wrap gap-3">
               <a
                 href="/dashboard"
-                className="inline-flex items-center gap-2 rounded-xl bg-zinc-950 px-6 py-3 font-semibold text-white transition hover:bg-zinc-800 active:scale-[0.98]"
+                className="inline-flex items-center gap-1.5 rounded-full bg-obsidian-ink px-5 py-3 text-[15px] font-medium text-white transition hover:bg-carbon"
               >
-                Open dashboard <ArrowRight className="h-4 w-4" />
+                Get started <ArrowRight className="h-3.5 w-3.5" />
               </a>
               <a
                 href="/projects/new"
-                className="inline-flex items-center gap-2 rounded-xl border border-zinc-300 bg-white px-6 py-3 font-semibold text-zinc-900 transition hover:border-zinc-400 hover:bg-zinc-50 active:scale-[0.98]"
+                className="inline-flex items-center gap-1.5 rounded-full border border-obsidian-ink bg-transparent px-5 py-3 text-[15px] font-medium text-obsidian-ink transition hover:bg-obsidian-ink hover:text-white"
               >
-                Create project
+                Talk to sales
               </a>
             </div>
-            <p className="mt-3 text-xs text-zinc-500">Free tier · 1 active project · No client login needed</p>
+            <p className="mt-3 text-xs text-fog">
+              Free tier · 1 active project · No client login needed
+            </p>
           </div>
           <HeroArt />
         </div>
       </section>
 
-      {/* SOCIAL PROOF */}
-      <section aria-label="Social proof" className="border-b border-zinc-200 bg-white">
+      {/* LOGO STRIP */}
+      <section aria-label="Social proof" className="border-y border-obsidian-ink/10 bg-canvas">
         <div className="mx-auto w-full max-w-6xl px-4 py-6">
           <FadeUp>
-            <p className="text-center text-xs font-semibold uppercase tracking-widest text-zinc-400">
+            <p className="text-center text-xs font-bold uppercase tracking-widest text-fog">
               For designers · developers · writers · video editors · agencies of one
             </p>
             <div className="mt-4 flex flex-wrap items-center justify-center gap-2 text-sm">
               {["“Finally charged for round 6.”", "“Client approved in 4 minutes.”", "“INV-003 paid, zero arguments.”"].map(
                 (q) => (
-                  <span key={q} className="rounded-full border border-zinc-200 bg-zinc-50 px-4 py-1.5 text-zinc-600">
+                  <span
+                    key={q}
+                    className="rounded-full border border-obsidian-ink/10 px-4 py-1.5 text-fog"
+                  >
                     {q}
                   </span>
                 )
@@ -155,57 +154,32 @@ export default function Landing() {
         </div>
       </section>
 
-      {/* HOW IT WORKS */}
-      <section aria-label="How it works" className="bg-zinc-50">
+      {/* DARK FEATURE BAND */}
+      <section aria-label="Features" className="bg-carbon">
         <div className="mx-auto w-full max-w-6xl px-4 py-14 md:py-20">
-          <FadeUp>
-            <p className="text-xs font-semibold uppercase tracking-widest text-lime-700">How it works</p>
-            <h2 className="mt-1 text-2xl font-bold tracking-tight text-zinc-950 md:text-4xl">
-              Four steps from vague brief to paid invoice
-            </h2>
-          </FadeUp>
-          <div className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-            {steps.map((s, i) => (
-              <FadeUp key={s.n} delay={i * 0.06}>
-                <div className="h-full rounded-xl border border-zinc-200 bg-white p-5">
-                  <p className="flex h-8 w-8 items-center justify-center rounded-full bg-zinc-950 text-sm font-bold text-white">
-                    {s.n}
-                  </p>
-                  <h3 className="mt-3 font-semibold text-zinc-950">{s.title}</h3>
-                  <p className="mt-1 text-sm text-zinc-600">{s.body}</p>
-                </div>
-              </FadeUp>
-            ))}
-          </div>
-        </div>
-      </section>
-
-      {/* FEATURES */}
-      <section aria-label="Features" className="border-y border-zinc-200 bg-white">
-        <div className="mx-auto w-full max-w-6xl px-4 py-14 md:py-20">
-          <FadeUp>
-            <p className="text-xs font-semibold uppercase tracking-widest text-lime-700">Features</p>
-            <h2 className="mt-1 text-2xl font-bold tracking-tight text-zinc-950 md:text-4xl">
+          <FadeUp className="text-center">
+            <h2 className="font-display mx-auto max-w-2xl text-[38px] leading-[1.15] text-white">
               Everything between “yes” and “paid”
             </h2>
+            <p className="mx-auto mt-3 max-w-xl text-base text-fog">
+              Three primitives that turn vague briefs into collected revenue.
+            </p>
           </FadeUp>
-          <div className="mt-8 grid gap-4 md:grid-cols-2">
+          <div className="mt-10 grid gap-4 md:grid-cols-3">
             {features.map((f, i) => (
-              <FadeUp key={f.title} delay={i * 0.05}>
-                <div className="flex h-full gap-4 rounded-xl border border-zinc-200 bg-zinc-50/60 p-5">
-                  <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-lime-500 text-zinc-950">
-                    <f.icon className="h-5 w-5" />
+              <FadeUp key={f.title} delay={i * 0.06}>
+                <div className="h-full rounded-lg bg-graphite p-6 md:p-8">
+                  <span className="flex h-10 w-10 items-center justify-center rounded-lg border border-white/10 text-white">
+                    <f.icon className="h-5 w-5" strokeWidth={1.5} />
                   </span>
-                  <div>
-                    <h3 className="font-semibold text-zinc-950">{f.title}</h3>
-                    <p className="mt-1 text-sm text-zinc-600">{f.body}</p>
-                  </div>
+                  <h3 className="mt-4 text-lg font-medium text-white">{f.title}</h3>
+                  <p className="mt-2 text-sm leading-relaxed text-fog">{f.body}</p>
                 </div>
               </FadeUp>
             ))}
           </div>
           <FadeUp className="mt-6">
-            <div className="flex flex-wrap items-center gap-2 rounded-xl border border-lime-300 bg-lime-50 p-4 text-sm text-lime-900">
+            <div className="flex flex-wrap items-center justify-center gap-2 text-center text-sm text-fog">
               <Lock className="h-4 w-4" />
               Frozen snapshots on every approval — the scope text clients signed is saved with a timestamp.
               <BadgeCheck className="h-4 w-4" />
@@ -214,61 +188,97 @@ export default function Landing() {
         </div>
       </section>
 
-      {/* PRICING */}
-      <section aria-label="Pricing" className="bg-zinc-50">
+      {/* HOW IT WORKS */}
+      <section aria-label="How it works" className="bg-canvas">
         <div className="mx-auto w-full max-w-6xl px-4 py-14 md:py-20">
           <FadeUp>
-            <p className="text-xs font-semibold uppercase tracking-widest text-lime-700">Pricing</p>
-            <h2 className="mt-1 text-2xl font-bold tracking-tight text-zinc-950 md:text-4xl">
+            <p className="text-xs font-bold uppercase tracking-widest text-fog">How it works</p>
+            <h2 className="font-display mt-1 text-[38px] leading-[1.15] text-obsidian-ink">
+              Four steps from vague brief to paid invoice
+            </h2>
+          </FadeUp>
+          <div className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+            {steps.map((s, i) => (
+              <FadeUp key={s.n} delay={i * 0.06}>
+                <div className="h-full rounded-lg border border-obsidian-ink/10 bg-canvas p-6">
+                  <p className="font-display text-[26px] leading-[1.13] text-obsidian-ink">
+                    {s.n}
+                  </p>
+                  <h3 className="mt-3 font-medium text-obsidian-ink">{s.title}</h3>
+                  <p className="mt-1 text-sm leading-relaxed text-fog">{s.body}</p>
+                </div>
+              </FadeUp>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* PRICING */}
+      <section aria-label="Pricing" className="border-t border-obsidian-ink/10 bg-canvas">
+        <div className="mx-auto w-full max-w-6xl px-4 py-14 md:py-20">
+          <FadeUp>
+            <p className="text-xs font-bold uppercase tracking-widest text-fog">Pricing</p>
+            <h2 className="font-display mt-1 text-[38px] leading-[1.15] text-obsidian-ink">
               Pays for itself with one captured extra
             </h2>
           </FadeUp>
           <div className="mt-8 grid gap-4 md:grid-cols-3">
             <FadeUp>
-              <div className="flex h-full flex-col rounded-2xl border border-zinc-200 bg-white p-6">
-                <p className="font-semibold text-zinc-950">Free</p>
-                <p className="mt-1 text-3xl font-bold text-zinc-950">$0</p>
-                <p className="mt-1 text-sm text-zinc-500">For trying Scopease on one project.</p>
-                <ul className="mt-4 space-y-2 text-sm text-zinc-600">
+              <div className="flex h-full flex-col rounded-lg border border-obsidian-ink/10 bg-canvas p-6">
+                <p className="font-medium text-obsidian-ink">Free</p>
+                <p className="font-display mt-1 text-[38px] leading-[1.15] text-obsidian-ink">$0</p>
+                <p className="mt-1 text-sm text-fog">For trying Scopease on one project.</p>
+                <ul className="mt-4 space-y-2 text-sm text-fog">
                   <li>· 1 active project</li>
                   <li>· Approval links + snapshots</li>
                   <li>· Change orders + invoices</li>
                 </ul>
-                <a href="/projects/new" className="mt-6 rounded-xl border border-zinc-300 px-4 py-2 text-center font-semibold text-zinc-900 transition hover:bg-zinc-50 active:scale-[0.98]">
+                <a
+                  href="/projects/new"
+                  className="mt-6 rounded-full border border-obsidian-ink px-4 py-2 text-center text-[15px] font-medium text-obsidian-ink transition hover:bg-obsidian-ink hover:text-white"
+                >
                   Start free
                 </a>
               </div>
             </FadeUp>
             <FadeUp delay={0.06}>
-              <div className="relative flex h-full flex-col rounded-2xl border-2 border-zinc-950 bg-white p-6 shadow-[0_20px_50px_-20px_rgb(0_0_0/0.3)]">
-                <span className="absolute -top-3 left-6 rounded-full bg-lime-500 px-3 py-0.5 text-xs font-bold text-zinc-950">
+              <div className="relative flex h-full flex-col rounded-lg border border-obsidian-ink bg-canvas p-6">
+                <span className="absolute -top-3 left-6 rounded-full bg-obsidian-ink px-3 py-0.5 text-xs font-bold text-white">
                   MOST POPULAR
                 </span>
-                <p className="font-semibold text-zinc-950">Pro</p>
-                <p className="mt-1 text-3xl font-bold text-zinc-950">$15<span className="text-base font-medium text-zinc-500">/mo</span></p>
-                <p className="mt-1 text-sm text-zinc-500">$10–19/mo · or $99/yr. Unlimited projects.</p>
-                <ul className="mt-4 space-y-2 text-sm text-zinc-600">
+                <p className="font-medium text-obsidian-ink">Pro</p>
+                <p className="font-display mt-1 text-[38px] leading-[1.15] text-obsidian-ink">
+                  $15<span className="font-sans text-base font-normal text-fog">/mo</span>
+                </p>
+                <p className="mt-1 text-sm text-fog">$10–19/mo · or $99/yr. Unlimited projects.</p>
+                <ul className="mt-4 space-y-2 text-sm text-fog">
                   <li>· Unlimited active projects</li>
                   <li>· Reminders + custom branding</li>
                   <li>· Payment collection (Phase 2)</li>
                 </ul>
-                <a href="/dashboard" className="mt-6 rounded-xl bg-zinc-950 px-4 py-2 text-center font-semibold text-white transition hover:bg-zinc-800 active:scale-[0.98]">
+                <a
+                  href="/dashboard"
+                  className="mt-6 rounded-full bg-obsidian-ink px-4 py-2 text-center text-[15px] font-medium text-white transition hover:bg-carbon"
+                >
                   Open dashboard
                 </a>
               </div>
             </FadeUp>
             <FadeUp delay={0.12}>
-              <div className="flex h-full flex-col rounded-2xl border border-lime-400 bg-lime-50 p-6">
-                <p className="font-semibold text-zinc-950">Early-bird lifetime</p>
-                <p className="mt-1 text-3xl font-bold text-zinc-950">$79</p>
-                <p className="mt-1 text-sm text-lime-900">One-time. Locked forever. Limited seats.</p>
-                <ul className="mt-4 space-y-2 text-sm text-lime-950">
+              <div className="flex h-full flex-col rounded-lg border border-iris-pulse/40 bg-canvas p-6">
+                <p className="font-medium text-obsidian-ink">Early-bird lifetime</p>
+                <p className="font-display mt-1 text-[38px] leading-[1.15] text-obsidian-ink">$79</p>
+                <p className="mt-1 text-sm text-fog">One-time. Locked forever. Limited seats.</p>
+                <ul className="mt-4 space-y-2 text-sm text-fog">
                   <li>· Everything in Pro, forever</li>
                   <li>· Founding-member badge</li>
                   <li>· Vote on the roadmap</li>
                 </ul>
-                <a href="/login" className="mt-6 rounded-xl bg-lime-500 px-4 py-2 text-center font-semibold text-zinc-950 transition hover:bg-lime-400 active:scale-[0.98]">
-                  Claim lifetime
+                <a
+                  href="/login"
+                  className="mt-6 inline-flex items-center justify-center gap-1.5 rounded-full bg-obsidian-ink px-4 py-2 text-center text-[15px] font-medium text-white transition hover:bg-carbon"
+                >
+                  Claim lifetime <span aria-hidden>→</span>
                 </a>
               </div>
             </FadeUp>
@@ -277,66 +287,35 @@ export default function Landing() {
       </section>
 
       {/* FAQ */}
-      <section aria-label="FAQ" className="border-t border-zinc-200 bg-white">
+      <section aria-label="FAQ" className="border-t border-obsidian-ink/10 bg-canvas">
         <div className="mx-auto w-full max-w-3xl px-4 py-14 md:py-20">
           <FadeUp>
-            <h2 className="text-center text-2xl font-bold tracking-tight text-zinc-950 md:text-4xl">Questions, answered</h2>
+            <h2 className="font-display text-center text-[38px] leading-[1.15] text-obsidian-ink">
+              Questions, answered
+            </h2>
           </FadeUp>
           <div className="mt-8 space-y-3">
             {faqs.map((f, i) => (
               <FadeUp key={f.q} delay={i * 0.04}>
-                <details className="group rounded-xl border border-zinc-200 bg-zinc-50/60 p-4 open:bg-white">
-                  <summary className="cursor-pointer list-none font-semibold text-zinc-950 marker:hidden">
+                <details className="group rounded-lg border border-obsidian-ink/10 bg-canvas p-4">
+                  <summary className="cursor-pointer list-none font-medium text-obsidian-ink marker:hidden">
                     {f.q}
                   </summary>
-                  <p className="mt-2 text-sm text-zinc-600">{f.a}</p>
+                  <p className="mt-2 text-sm leading-relaxed text-fog">{f.a}</p>
                 </details>
               </FadeUp>
             ))}
           </div>
           <FadeUp className="mt-8 text-center">
-            <a href="/projects/new" className="inline-flex items-center gap-2 rounded-xl bg-lime-500 px-6 py-3 font-semibold text-zinc-950 transition hover:bg-lime-400 active:scale-[0.98]">
+            <a
+              href="/projects/new"
+              className="inline-flex items-center gap-1.5 rounded-full bg-obsidian-ink px-5 py-3 text-[15px] font-medium text-white transition hover:bg-carbon"
+            >
               <FileText className="h-4 w-4" /> Lock your next scope today
             </a>
           </FadeUp>
         </div>
       </section>
-
-      {/* FOOTER */}
-      <footer className="bg-zinc-950 text-zinc-300">
-        <div className="mx-auto grid w-full max-w-6xl gap-8 px-4 py-12 md:grid-cols-4">
-          <div>
-            <p className="flex items-center gap-2 font-bold text-white">
-              <span aria-hidden className="h-3.5 w-3.5 rounded-full bg-lime-500" /> Scopease
-            </p>
-            <p className="mt-2 text-sm text-zinc-400">Lock scope. Price every extra. Invoice approved work only.</p>
-          </div>
-          <nav aria-label="Product">
-            <p className="text-xs font-semibold uppercase tracking-widest text-zinc-500">Product</p>
-            <ul className="mt-2 space-y-1 text-sm">
-              <li><a className="hover:text-white" href="/dashboard">Dashboard</a></li>
-              <li><a className="hover:text-white" href="/projects/new">New project</a></li>
-              <li><a className="hover:text-white" href="/login">Login</a></li>
-            </ul>
-          </nav>
-          <nav aria-label="Company">
-            <p className="text-xs font-semibold uppercase tracking-widest text-zinc-500">Company</p>
-            <ul className="mt-2 space-y-1 text-sm">
-              <li><a className="hover:text-white" href="/">Home</a></li>
-              <li><a className="hover:text-white" href="/dashboard">Pricing</a></li>
-            </ul>
-          </nav>
-          <div>
-            <p className="text-xs font-semibold uppercase tracking-widest text-zinc-500">Phase 1 notes</p>
-            <p className="mt-2 text-sm text-zinc-400">USD-only · Razorpay stubbed · 1 active project on Free</p>
-          </div>
-        </div>
-        <div className="border-t border-white/10">
-          <div className="mx-auto w-full max-w-6xl px-4 py-4 text-xs text-zinc-500">
-            © {new Date().getFullYear()} Scopease. All scope creep billed.
-          </div>
-        </div>
-      </footer>
     </div>
   );
 }

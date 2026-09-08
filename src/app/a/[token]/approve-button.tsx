@@ -21,7 +21,7 @@ export default function ApproveButton({ projectId, token }: { projectId: string;
       )}
       <button
         disabled={loading}
-        className="inline-flex w-full items-center justify-center gap-2 rounded-xl bg-lime-500 px-4 py-3 font-semibold text-zinc-950 transition hover:bg-lime-400 active:scale-[0.99] disabled:cursor-not-allowed disabled:opacity-60"
+        className="inline-flex w-full items-center justify-center gap-2 rounded-full bg-obsidian-ink px-4 py-3 font-medium text-white transition hover:bg-carbon disabled:cursor-not-allowed disabled:opacity-60"
         onClick={async () => {
           setLoading(true);
           setError("");

@@ -33,26 +33,45 @@ export function HeroArt() {
       transition={{ duration: 0.7, ease: [0.22, 1, 0.36, 1] }}
       className="relative"
     >
-      <div className="rounded-2xl border border-zinc-200 bg-white p-5 shadow-[0_24px_60px_-30px_rgb(0_0_0/0.25)]">
+      {/* Abstract painted wash behind the product panels */}
+      <div
+        aria-hidden
+        className="absolute -inset-6 rounded-lg bg-deep-teal/90"
+        style={{
+          backgroundImage:
+            "radial-gradient(ellipse 80% 70% at 30% 20%, rgb(255 255 255 / 0.14), transparent 60%), radial-gradient(ellipse 70% 60% at 75% 80%, rgb(99 91 255 / 0.25), transparent 65%)",
+        }}
+      />
+      {/* Dashboard preview panel */}
+      <div className="relative rounded-lg bg-canvas p-5">
         <div className="flex items-center justify-between gap-3">
-          <p className="text-sm font-semibold text-zinc-950">Brand website — $1,500</p>
-          <span className="inline-flex items-center gap-1.5 rounded-full border border-lime-300 bg-lime-100 px-2.5 py-0.5 text-xs font-medium text-lime-800">
+          <p className="text-sm font-medium text-obsidian-ink">Brand website — $1,500</p>
+          <span className="inline-flex items-center gap-1.5 rounded-full border border-obsidian-ink/10 bg-black/5 px-2.5 py-0.5 text-xs font-medium text-obsidian-ink">
             <span className="h-1.5 w-1.5 rounded-full bg-current" /> Active
           </span>
         </div>
-        <div className="mt-3 space-y-2 text-sm">
-          <div className="rounded-lg bg-zinc-50 p-3 text-zinc-600">
+        {/* Mini iris chart stroke */}
+        <svg aria-hidden viewBox="0 0 200 36" className="mt-3 h-9 w-full">
+          <path
+            d="M0 28 C 30 26, 45 18, 70 20 S 120 30, 145 14 S 180 6, 200 10"
+            fill="none"
+            stroke="#635bff"
+            strokeWidth="2"
+          />
+        </svg>
+        <div className="mt-1 divide-y divide-ash text-sm">
+          <div className="py-3 text-fog">
             Original scope approved · frozen snapshot saved
           </div>
-          <div className="flex items-center justify-between rounded-lg border border-amber-200 bg-amber-50 p-3">
-            <span className="text-amber-900">“Can we add a blog?” → change order +$200 · +2d</span>
-            <span className="rounded-full bg-amber-500/15 px-2 py-0.5 text-xs font-medium text-amber-800">
+          <div className="flex items-center justify-between gap-2 py-3">
+            <span className="text-obsidian-ink">“Can we add a blog?” → +$200 · +2d</span>
+            <span className="rounded-full border border-amber-200 bg-amber-100 px-2 py-0.5 text-xs font-medium text-amber-800">
               Approved
             </span>
           </div>
-          <div className="flex items-center justify-between rounded-lg border border-zinc-200 p-3">
-            <span className="font-medium text-zinc-900">INV-001 · $1,870.00</span>
-            <span className="rounded-full bg-zinc-950 px-2.5 py-0.5 text-xs font-medium text-white">
+          <div className="flex items-center justify-between gap-2 py-3">
+            <span className="font-medium text-obsidian-ink">INV-001 · $1,870.00</span>
+            <span className="rounded-full bg-obsidian-ink px-2.5 py-0.5 text-xs font-medium text-white">
               Invoice
             </span>
           </div>
@@ -60,7 +79,7 @@ export function HeroArt() {
       </div>
       <motion.div
         aria-hidden
-        className="absolute -left-4 -top-4 rounded-xl border border-zinc-200 bg-white px-3 py-2 text-xs font-medium text-zinc-700 shadow-lg"
+        className="absolute -left-4 -top-4 rounded-lg border border-obsidian-ink/10 bg-canvas px-3 py-2 text-xs font-medium text-obsidian-ink"
         animate={{ y: [0, -6, 0] }}
         transition={{ duration: 4, repeat: Infinity, ease: "easeInOut" }}
       >
@@ -68,7 +87,7 @@ export function HeroArt() {
       </motion.div>
       <motion.div
         aria-hidden
-        className="absolute -bottom-4 -right-3 rounded-xl bg-zinc-950 px-3 py-2 text-xs font-medium text-white shadow-lg"
+        className="absolute -bottom-4 -right-3 rounded-lg bg-obsidian-ink px-3 py-2 text-xs font-medium text-white"
         animate={{ y: [0, 6, 0] }}
         transition={{ duration: 5, repeat: Infinity, ease: "easeInOut" }}
       >

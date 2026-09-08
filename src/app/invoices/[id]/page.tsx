@@ -34,7 +34,7 @@ export default async function InvoicePage({ params }: { params: Promise<{ id: st
         <div className="flex flex-wrap items-start justify-between gap-3">
           <div>
             <p className="flex items-center gap-2 text-sm font-semibold text-zinc-500">
-              <span aria-hidden className="h-2.5 w-2.5 rounded-full bg-lime-500" /> Scopease invoice
+              <span aria-hidden className="h-2 w-2 rounded-full bg-obsidian-ink" /> Scopease invoice
             </p>
             <h1 className="mt-1 text-3xl font-bold tracking-tight text-zinc-950">{inv.number}</h1>
             <p className="mt-1 text-sm text-zinc-500">

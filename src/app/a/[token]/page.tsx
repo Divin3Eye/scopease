@@ -61,7 +61,7 @@ export default async function ScopeApproval({ params }: { params: Promise<{ toke
   return (
     <div className="mx-auto max-w-lg space-y-4">
       <div className="flex items-center gap-2">
-        <span aria-hidden className="h-3.5 w-3.5 rounded-full bg-lime-500 ring-2 ring-lime-200" />
+        <span aria-hidden className="h-2 w-2 rounded-full bg-obsidian-ink" />
         <p className="text-sm font-semibold text-zinc-500">Scopease · client approval</p>
       </div>
       <h1 className="text-2xl font-bold tracking-tight text-zinc-950 md:text-3xl">Approve your project scope</h1>

@@ -11,18 +11,18 @@ type ButtonSize = "sm" | "md" | "lg";
 
 const buttonStyles: Record<ButtonVariant, string> = {
   primary:
-    "bg-lime-500 text-zinc-950 font-semibold hover:bg-lime-400 border border-lime-600/20 shadow-sm",
-  dark: "bg-zinc-950 text-white font-semibold hover:bg-zinc-800 shadow-sm",
+    "bg-obsidian-ink text-white font-medium hover:bg-carbon border border-obsidian-ink",
+  dark: "bg-obsidian-ink text-white font-medium hover:bg-carbon",
   secondary:
-    "bg-white text-zinc-900 border border-zinc-200 hover:border-zinc-300 hover:bg-zinc-50",
-  ghost: "bg-transparent text-zinc-700 hover:bg-zinc-100 border border-transparent",
+    "bg-transparent text-obsidian-ink border border-obsidian-ink hover:bg-obsidian-ink hover:text-white",
+  ghost: "bg-transparent text-obsidian-ink hover:bg-black/5 border border-transparent",
   danger: "bg-white text-red-700 border border-red-200 hover:bg-red-50",
 };
 
 const buttonSizes: Record<ButtonSize, string> = {
-  sm: "px-3 py-1.5 text-sm rounded-lg",
-  md: "px-4 py-2 text-sm rounded-xl",
-  lg: "px-6 py-3 text-base rounded-xl",
+  sm: "px-3.5 py-1.5 text-sm rounded-full",
+  md: "px-5 py-2 text-[15px] rounded-full",
+  lg: "px-5 py-3 text-[15px] rounded-full",
 };
 
 export function Button({
@@ -79,7 +79,7 @@ export function Card({
   return (
     <div
       className={clsx(
-        "rounded-xl border border-zinc-200 bg-white p-5 shadow-[0_1px_2px_rgb(0_0_0/0.04)]",
+        "rounded-lg border border-obsidian-ink/10 bg-canvas p-6",
         hover && "card-hover",
         className
       )}
@@ -92,7 +92,7 @@ export function Card({
 /* ---------- Input / Textarea ---------- */
 
 const inputBase =
-  "w-full rounded-xl border border-zinc-200 bg-white px-3 py-2 text-sm text-zinc-900 placeholder:text-zinc-400 shadow-[0_1px_2px_rgb(0_0_0/0.03)] transition-colors hover:border-zinc-300 focus:border-lime-600 focus:outline-none focus:ring-2 focus:ring-lime-500/30";
+  "w-full rounded-lg border border-obsidian-ink bg-canvas px-3 py-2 text-sm text-obsidian-ink placeholder:text-fog transition-colors hover:border-obsidian-ink focus:border-iris-pulse focus:outline-none focus:ring-2 focus:ring-iris-pulse/25";
 
 export function Input({
   label,
@@ -110,12 +110,12 @@ export function Input({
   return (
     <div className="space-y-1">
       {label && (
-        <label htmlFor={inputId} className="block text-sm font-medium text-zinc-800">
+        <label htmlFor={inputId} className="block text-sm font-medium text-obsidian-ink">
           {label}
         </label>
       )}
       <input id={inputId} className={clsx(inputBase, error && "border-red-300 focus:border-red-400 focus:ring-red-200", className)} {...rest} />
-      {hint && !error && <p className="text-xs text-zinc-500">{hint}</p>}
+      {hint && !error && <p className="text-xs text-fog">{hint}</p>}
       {error && <p className="text-xs text-red-600">{error}</p>}
     </div>
   );
@@ -135,12 +135,12 @@ export function Textarea({
   return (
     <div className="space-y-1">
       {label && (
-        <label htmlFor={inputId} className="block text-sm font-medium text-zinc-800">
+        <label htmlFor={inputId} className="block text-sm font-medium text-obsidian-ink">
           {label}
         </label>
       )}
       <textarea id={inputId} className={clsx(inputBase, "min-h-28", className)} {...rest} />
-      {hint && <p className="text-xs text-zinc-500">{hint}</p>}
+      {hint && <p className="text-xs text-fog">{hint}</p>}
     </div>
   );
 }
@@ -149,13 +149,13 @@ export function Textarea({
 
 const STATUS_STYLES: Record<string, string> = {
   // 5 project statuses — visually distinct
-  Draft: "bg-zinc-100 text-zinc-700 border-zinc-200",
+  Draft: "bg-black/5 text-obsidian-ink border-obsidian-ink/10",
   "Awaiting Approval": "bg-amber-100 text-amber-800 border-amber-200",
-  Active: "bg-lime-100 text-lime-800 border-lime-300",
+  Active: "bg-obsidian-ink text-white border-obsidian-ink",
   "Ready to Invoice": "bg-sky-100 text-sky-800 border-sky-200",
   Completed: "bg-violet-100 text-violet-800 border-violet-200",
   // 4 change states
-  "Draft Quote": "bg-zinc-100 text-zinc-700 border-zinc-200",
+  "Draft Quote": "bg-black/5 text-obsidian-ink border-obsidian-ink/10",
   Approved: "bg-emerald-100 text-emerald-800 border-emerald-200",
   Declined: "bg-red-100 text-red-700 border-red-200",
   // invoices
@@ -178,7 +178,7 @@ export function Badge({ children, className }: { children: ReactNode; className?
 
 export function StatusPill({ status, className }: { status: string; className?: string }) {
   return (
-    <Badge className={clsx(STATUS_STYLES[status] ?? "bg-zinc-100 text-zinc-700 border-zinc-200", className)}>
+    <Badge className={clsx(STATUS_STYLES[status] ?? "bg-black/5 text-obsidian-ink border-obsidian-ink/10", className)}>
       <span aria-hidden className="h-1.5 w-1.5 rounded-full bg-current" />
       {status}
     </Badge>
@@ -199,10 +199,10 @@ export function EmptyState({
   action?: ReactNode;
 }) {
   return (
-    <div className="flex flex-col items-center gap-2 rounded-xl border border-dashed border-zinc-300 bg-white px-6 py-10 text-center">
-      {icon && <div className="mb-1 text-zinc-400">{icon}</div>}
-      <p className="font-semibold text-zinc-900">{title}</p>
-      {body && <p className="max-w-sm text-sm text-zinc-500">{body}</p>}
+    <div className="flex flex-col items-center gap-2 rounded-lg border border-dashed border-ash bg-canvas px-6 py-10 text-center">
+      {icon && <div className="mb-1 text-fog">{icon}</div>}
+      <p className="font-medium text-obsidian-ink">{title}</p>
+      {body && <p className="max-w-sm text-sm text-fog">{body}</p>}
       {action && <div className="mt-3">{action}</div>}
     </div>
   );
@@ -225,10 +225,10 @@ export function PageHeader({
     <div className="flex flex-wrap items-end justify-between gap-4">
       <div className="space-y-1">
         {eyebrow && (
-          <p className="text-xs font-semibold uppercase tracking-widest text-lime-700">{eyebrow}</p>
+          <p className="text-xs font-bold uppercase tracking-widest text-fog">{eyebrow}</p>
         )}
-        <h1 className="text-2xl font-bold tracking-tight text-zinc-950 md:text-3xl">{title}</h1>
-        {sub && <p className="max-w-xl text-sm text-zinc-500 md:text-base">{sub}</p>}
+        <h1 className="font-display text-2xl tracking-[-0.03em] text-obsidian-ink md:text-[26px] md:leading-[1.13]">{title}</h1>
+        {sub && <p className="max-w-xl text-sm text-fog md:text-base">{sub}</p>}
       </div>
       {actions && <div className="flex flex-wrap gap-2">{actions}</div>}
     </div>
@@ -247,14 +247,14 @@ export function Notice({
   className?: string;
 }) {
   const tones: Record<string, string> = {
-    neutral: "bg-zinc-100 text-zinc-700 border-zinc-200",
+    neutral: "bg-black/5 text-obsidian-ink border-obsidian-ink/10",
     warn: "bg-amber-50 text-amber-800 border-amber-200",
     success: "bg-emerald-50 text-emerald-800 border-emerald-200",
     error: "bg-red-50 text-red-700 border-red-200",
-    accent: "bg-lime-50 text-lime-900 border-lime-200",
+    accent: "bg-iris-pulse/10 text-obsidian-ink border-iris-pulse/30",
   };
   return (
-    <div role="status" className={clsx("rounded-xl border p-3 text-sm", tones[tone], className)}>
+    <div role="status" className={clsx("rounded-lg border p-3 text-sm", tones[tone], className)}>
       {children}
     </div>
   );

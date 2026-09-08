@@ -147,7 +147,7 @@ export default function ProjectActions({
           <label className="sr-only" htmlFor="change-title">Change title</label>
           <input
             id="change-title"
-            className="rounded-xl border border-zinc-200 bg-white px-3 py-2 text-sm placeholder:text-zinc-400 focus:border-lime-600 focus:outline-none focus:ring-2 focus:ring-lime-500/30"
+            className="rounded-xl border border-zinc-200 bg-white px-3 py-2 text-sm placeholder:text-zinc-400 focus:border-iris-pulse focus:outline-none focus:ring-2 focus:ring-iris-pulse/25"
             placeholder="Title (e.g. Extra landing page)"
             required
             value={change.title}
@@ -156,7 +156,7 @@ export default function ProjectActions({
           <label className="sr-only" htmlFor="change-desc">Change description</label>
           <input
             id="change-desc"
-            className="rounded-xl border border-zinc-200 bg-white px-3 py-2 text-sm placeholder:text-zinc-400 focus:border-lime-600 focus:outline-none focus:ring-2 focus:ring-lime-500/30"
+            className="rounded-xl border border-zinc-200 bg-white px-3 py-2 text-sm placeholder:text-zinc-400 focus:border-iris-pulse focus:outline-none focus:ring-2 focus:ring-iris-pulse/25"
             placeholder="Description"
             value={change.description}
             onChange={(e) => setChange({ ...change, description: e.target.value })}
@@ -165,7 +165,7 @@ export default function ProjectActions({
             <label className="sr-only" htmlFor="change-cost">Extra cost USD</label>
             <input
               id="change-cost"
-              className="w-full rounded-xl border border-zinc-200 bg-white px-3 py-2 text-sm focus:border-lime-600 focus:outline-none focus:ring-2 focus:ring-lime-500/30"
+              className="w-full rounded-xl border border-zinc-200 bg-white px-3 py-2 text-sm focus:border-iris-pulse focus:outline-none focus:ring-2 focus:ring-iris-pulse/25"
               type="number"
               min="0"
               step="0.01"
@@ -176,7 +176,7 @@ export default function ProjectActions({
             <label className="sr-only" htmlFor="change-days">Extra days</label>
             <input
               id="change-days"
-              className="w-full rounded-xl border border-zinc-200 bg-white px-3 py-2 text-sm focus:border-lime-600 focus:outline-none focus:ring-2 focus:ring-lime-500/30"
+              className="w-full rounded-xl border border-zinc-200 bg-white px-3 py-2 text-sm focus:border-iris-pulse focus:outline-none focus:ring-2 focus:ring-iris-pulse/25"
               type="number"
               min="0"
               step="1"
@@ -269,7 +269,7 @@ export default function ProjectActions({
             GST/tax %{" "}
             <input
               id="tax"
-              className="w-20 rounded-xl border border-zinc-200 px-2 py-1.5 text-sm focus:border-lime-600 focus:outline-none focus:ring-2 focus:ring-lime-500/30"
+              className="w-20 rounded-xl border border-zinc-200 px-2 py-1.5 text-sm focus:border-iris-pulse focus:outline-none focus:ring-2 focus:ring-iris-pulse/25"
               value={tax}
               onChange={(e) => setTax(e.target.value)}
               inputMode="decimal"
@@ -277,7 +277,7 @@ export default function ProjectActions({
           </label>
           <button
             disabled={busy === "invoice-new"}
-            className="inline-flex items-center gap-2 rounded-xl bg-lime-500 px-4 py-2 text-sm font-semibold text-zinc-950 transition hover:bg-lime-400 disabled:cursor-not-allowed disabled:opacity-60"
+            className="inline-flex items-center gap-2 rounded-full bg-obsidian-ink px-4 py-2 text-sm font-medium text-white transition hover:bg-carbon disabled:cursor-not-allowed disabled:opacity-60"
             onClick={() =>
               call("invoice-new", "/api/invoices", {
                 method: "POST",

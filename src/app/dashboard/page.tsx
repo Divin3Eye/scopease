@@ -36,7 +36,7 @@ export default async function Dashboard() {
         actions={
           <Link
             href="/projects/new"
-            className="inline-flex items-center gap-2 rounded-xl bg-zinc-950 px-4 py-2 text-sm font-semibold text-white transition hover:bg-zinc-800 active:scale-[0.98]"
+            className="inline-flex items-center gap-2 rounded-full bg-obsidian-ink px-4 py-2 text-sm font-medium text-white transition hover:bg-carbon"
           >
             <Plus className="h-4 w-4" /> New project
           </Link>
@@ -53,10 +53,10 @@ export default async function Dashboard() {
         {STATUSES.map((s) => (
           <span
             key={s}
-            className="inline-flex items-center gap-2 rounded-full border border-zinc-200 bg-white px-3 py-1 text-xs text-zinc-600"
+            className="inline-flex items-center gap-2 rounded-full border border-obsidian-ink/10 bg-canvas px-3 py-1 text-xs text-fog"
           >
             <StatusPill status={s} />
-            <span className="font-semibold text-zinc-900">{list.filter((p) => p.status === s).length}</span>
+            <span className="font-medium text-obsidian-ink">{list.filter((p) => p.status === s).length}</span>
           </span>
         ))}
       </div>
@@ -69,7 +69,7 @@ export default async function Dashboard() {
           action={
             <Link
               href="/projects/new"
-              className="inline-flex items-center gap-2 rounded-xl bg-lime-500 px-5 py-2.5 text-sm font-semibold text-zinc-950 hover:bg-lime-400"
+              className="inline-flex items-center gap-2 rounded-full bg-obsidian-ink px-5 py-2.5 text-sm font-medium text-white transition hover:bg-carbon"
             >
               <Plus className="h-4 w-4" /> Create your first project
             </Link>
@@ -81,15 +81,15 @@ export default async function Dashboard() {
             <Link key={p.id} href={`/projects/${p.id}`} className="block">
               <Card hover className="space-y-2">
                 <div className="flex items-center justify-between gap-2">
-                  <strong className="truncate text-zinc-950">{p.client_name}</strong>
+                  <strong className="truncate text-obsidian-ink">{p.client_name}</strong>
                   <StatusPill status={p.status} />
                 </div>
-                <p className="text-sm text-zinc-500">{p.client_email}</p>
-                <p className="text-sm text-zinc-700">
-                  <span className="font-semibold text-zinc-950">{fmtUSD(p.base_price_usd)}</span>
-                  <span className="text-zinc-400"> · </span>
+                <p className="text-sm text-fog">{p.client_email}</p>
+                <p className="text-sm text-fog">
+                  <span className="font-medium text-obsidian-ink">{fmtUSD(p.base_price_usd)}</span>
+                  <span className="text-ash"> · </span>
                   Revisions {p.revisions_used}/{p.revisions_included}
-                  {p.archived && <span className="text-zinc-400"> · archived</span>}
+                  {p.archived && <span className="text-fog"> · archived</span>}
                 </p>
               </Card>
             </Link>

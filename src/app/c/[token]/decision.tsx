@@ -22,7 +22,7 @@ export default function ChangeDecision({ changeId, token }: { changeId: string; 
       )}
       <button
         disabled={loading !== null}
-        className="inline-flex w-full items-center justify-center gap-2 rounded-xl bg-zinc-950 px-4 py-3 font-semibold text-white transition hover:bg-zinc-800 active:scale-[0.99] disabled:cursor-not-allowed disabled:opacity-60"
+        className="inline-flex w-full items-center justify-center gap-2 rounded-full bg-obsidian-ink px-4 py-3 font-medium text-white transition hover:bg-carbon disabled:cursor-not-allowed disabled:opacity-60"
         onClick={async () => {
           setLoading("approve");
           setError("");
@@ -52,7 +52,7 @@ export default function ChangeDecision({ changeId, token }: { changeId: string; 
         </label>
         <input
           id="decline-note"
-          className="w-full rounded-xl border border-zinc-200 px-3 py-2 text-sm placeholder:text-zinc-400 focus:border-lime-600 focus:outline-none focus:ring-2 focus:ring-lime-500/30"
+          className="w-full rounded-xl border border-zinc-200 px-3 py-2 text-sm placeholder:text-zinc-400 focus:border-iris-pulse focus:outline-none focus:ring-2 focus:ring-iris-pulse/25"
           placeholder="Decline note (required to decline)"
           value={note}
           onChange={(e) => setNote(e.target.value)}

@@ -72,7 +72,7 @@ function LoginInner() {
   if (!configured)
     return (
       <div className="mx-auto max-w-md space-y-4">
-        <h1 className="text-2xl font-bold tracking-tight text-zinc-950">Freelancer login</h1>
+        <h1 className="font-display text-[26px] leading-[1.13] text-obsidian-ink">Freelancer login</h1>
         <Notice tone="warn">
           Supabase is not configured — copy <code>.env.example</code> to{" "}
           <code>.env.local</code>, fill in <code>NEXT_PUBLIC_SUPABASE_URL</code> +{" "}
@@ -151,17 +151,17 @@ function LoginInner() {
   }
 
   return (
-    <div className="mx-auto grid w-full max-w-4xl gap-0 overflow-hidden rounded-2xl border border-zinc-200 bg-white shadow-[0_24px_60px_-30px_rgb(0_0_0/0.3)] md:grid-cols-[1.1fr_0.9fr]">
+    <div className="mx-auto grid w-full max-w-4xl gap-0 overflow-hidden rounded-lg border border-obsidian-ink/10 bg-canvas md:grid-cols-[1.1fr_0.9fr]">
       {/* Form side */}
       <div className="p-6 md:p-8">
-        <p className="flex items-center gap-2 text-base font-bold tracking-tight text-zinc-950">
-          <span aria-hidden className="h-3.5 w-3.5 rounded-full bg-lime-500 ring-2 ring-lime-200" />
-          Scopease
+        <p className="flex items-center gap-2 text-base font-bold tracking-tight text-obsidian-ink">
+          <span aria-hidden className="h-2 w-2 rounded-full bg-obsidian-ink" />
+          scopease
         </p>
-        <h1 className="mt-3 text-2xl font-bold tracking-tight text-zinc-950">
+        <h1 className="font-display mt-3 text-[26px] leading-[1.13] text-obsidian-ink">
           Welcome back
         </h1>
-        <p className="mt-1 text-sm text-zinc-500">
+        <p className="mt-1 text-sm text-fog">
           Log in to lock scopes, approve change orders, and invoice.
         </p>
 
@@ -169,7 +169,7 @@ function LoginInner() {
         <div
           role="tablist"
           aria-label="Login method"
-          className="mt-5 grid grid-cols-3 gap-1 rounded-xl bg-zinc-100 p-1 text-sm"
+          className="mt-5 grid grid-cols-3 gap-1 rounded-full bg-black/5 p-1 text-sm"
         >
           {MODES.map((m) => (
             <button
@@ -181,10 +181,10 @@ function LoginInner() {
                 setError("");
                 setSent(false);
               }}
-              className={`rounded-lg px-2 py-2 font-medium transition ${
+              className={`rounded-full px-2 py-2 font-medium transition ${
                 mode === m.id
-                  ? "bg-white text-zinc-950 shadow-sm"
-                  : "text-zinc-500 hover:text-zinc-800"
+                  ? "bg-canvas text-obsidian-ink"
+                  : "text-fog hover:text-obsidian-ink"
               }`}
             >
               {m.label}
@@ -207,7 +207,7 @@ function LoginInner() {
             </Notice>
             <button
               onClick={() => setSent(false)}
-              className="text-sm font-medium text-zinc-600 underline-offset-4 hover:text-zinc-950 hover:underline"
+              className="text-sm font-medium text-fog underline-offset-4 hover:text-iris-pulse hover:underline"
             >
               Use a different email
             </button>
@@ -233,7 +233,7 @@ function LoginInner() {
               {loading === "magic" ? "Sending…" : "Send magic link"}
               {loading !== "magic" && <ArrowRight className="h-4 w-4" />}
             </Button>
-            <p className="text-xs text-zinc-500">
+            <p className="text-xs text-fog">
               No password needed — we email you a one-click sign-in link.
             </p>
           </form>
@@ -286,9 +286,9 @@ function LoginInner() {
 
         {!sent && (
           <>
-            <div className="my-5 flex items-center gap-3 text-xs text-zinc-400">
-              <span className="h-px flex-1 bg-zinc-200" /> or{" "}
-              <span className="h-px flex-1 bg-zinc-200" />
+            <div className="my-5 flex items-center gap-3 text-xs text-fog">
+              <span className="h-px flex-1 bg-ash" /> or{" "}
+              <span className="h-px flex-1 bg-ash" />
             </div>
             <Button
               variant="secondary"
@@ -321,7 +321,7 @@ function LoginInner() {
               )}
               Continue with Google
             </Button>
-            <p className="mt-4 text-center text-xs text-zinc-500">
+            <p className="mt-4 text-center text-xs text-fog">
               Clients never log in — they use signed approval links.
             </p>
           </>
@@ -329,41 +329,41 @@ function LoginInner() {
       </div>
 
       {/* Pitch side */}
-      <aside className="hidden flex-col justify-between gap-6 bg-zinc-950 p-8 text-white md:flex">
+      <aside className="hidden flex-col justify-between gap-6 bg-carbon p-8 text-white md:flex">
         <div>
-          <p className="text-xs font-semibold uppercase tracking-widest text-lime-400">
+          <p className="text-xs font-bold uppercase tracking-widest text-fog">
             Why freelancers log in
           </p>
           <ul className="mt-4 space-y-4 text-sm">
             <li className="flex gap-3">
-              <Link2 className="mt-0.5 h-4 w-4 shrink-0 text-lime-400" />
-              <span className="text-zinc-200">
-                <strong className="text-white">Lock scope</strong> with one-click
+              <Link2 className="mt-0.5 h-4 w-4 shrink-0 text-white" strokeWidth={1.5} />
+              <span className="text-fog">
+                <strong className="font-medium text-white">Lock scope</strong> with one-click
                 client approval links — no client login needed.
               </span>
             </li>
             <li className="flex gap-3">
-              <FileCheck2 className="mt-0.5 h-4 w-4 shrink-0 text-lime-400" />
-              <span className="text-zinc-200">
-                <strong className="text-white">Price every extra</strong> as a change
+              <FileCheck2 className="mt-0.5 h-4 w-4 shrink-0 text-white" strokeWidth={1.5} />
+              <span className="text-fog">
+                <strong className="font-medium text-white">Price every extra</strong> as a change
                 order with +$ and +days impact.
               </span>
             </li>
             <li className="flex gap-3">
-              <Receipt className="mt-0.5 h-4 w-4 shrink-0 text-lime-400" />
-              <span className="text-zinc-200">
-                <strong className="text-white">Invoice approved work only</strong> —
+              <Receipt className="mt-0.5 h-4 w-4 shrink-0 text-white" strokeWidth={1.5} />
+              <span className="text-fog">
+                <strong className="font-medium text-white">Invoice approved work only</strong> —
                 auto-numbered, tax-aware, print to PDF.
               </span>
             </li>
           </ul>
         </div>
-        <figure className="rounded-xl border border-white/10 bg-white/5 p-4 text-sm">
-          <blockquote className="text-zinc-200">
+        <figure className="rounded-lg bg-graphite p-4 text-sm">
+          <blockquote className="text-white">
             “Finally charged for round 6 instead of eating it.”
           </blockquote>
-          <figcaption className="mt-2 flex items-center gap-2 text-xs text-zinc-400">
-            <BadgeCheck className="h-4 w-4 text-lime-400" /> Freelancer, first paid
+          <figcaption className="mt-2 flex items-center gap-2 text-xs text-fog">
+            <BadgeCheck className="h-4 w-4 text-white" /> Freelancer, first paid
             invoice via Scopease
           </figcaption>
         </figure>
