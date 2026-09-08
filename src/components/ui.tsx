@@ -152,8 +152,8 @@ const STATUS_STYLES: Record<string, string> = {
   Draft: "bg-black/5 text-obsidian-ink border-obsidian-ink/10",
   "Awaiting Approval": "bg-amber-100 text-amber-800 border-amber-200",
   Active: "bg-obsidian-ink text-white border-obsidian-ink",
-  "Ready to Invoice": "bg-sky-100 text-sky-800 border-sky-200",
-  Completed: "bg-violet-100 text-violet-800 border-violet-200",
+  "Ready to Invoice": "bg-emerald-100 text-emerald-800 border-emerald-200",
+  Completed: "bg-slate-100 text-slate-700 border-slate-200",
   // 4 change states
   "Draft Quote": "bg-black/5 text-obsidian-ink border-obsidian-ink/10",
   Approved: "bg-emerald-100 text-emerald-800 border-emerald-200",

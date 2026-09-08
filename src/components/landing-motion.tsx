@@ -81,7 +81,7 @@ export function HeroArt() {
         className="absolute -inset-6 rounded-lg bg-deep-teal/90"
         style={{
           backgroundImage:
-            "radial-gradient(ellipse 80% 70% at 30% 20%, rgb(255 255 255 / 0.14), transparent 60%), radial-gradient(ellipse 70% 60% at 75% 80%, rgb(99 91 255 / 0.25), transparent 65%)",
+            "radial-gradient(ellipse 80% 70% at 30% 20%, rgb(255 255 255 / 0.14), transparent 60%), radial-gradient(ellipse 70% 60% at 75% 80%, rgb(37 99 235 / 0.34), transparent 65%)",
         }}
       />
       {/* Dashboard preview panel */}
@@ -97,7 +97,7 @@ export function HeroArt() {
           <path
             d="M0 28 C 30 26, 45 18, 70 20 S 120 30, 145 14 S 180 6, 200 10"
             fill="none"
-            stroke="#635bff"
+            stroke="#2563eb"
             strokeWidth="2"
           />
         </svg>

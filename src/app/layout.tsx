@@ -57,12 +57,11 @@ export default async function RootLayout({ children }: { children: React.ReactNo
         >
           Skip to content
         </a>
-        {/* Announcement bar — the single violet break, above all other UI */}
-        <div className="bg-iris-pulse px-6 py-2.5 text-center text-[13px] font-medium text-white">
-          <span className="mr-3">Early birds lock a $79 lifetime deal.</span>
+        <div className="bg-carbon px-6 py-2.5 text-center text-[13px] font-medium text-white">
+          <span className="mr-3">Keep scope clear. Keep every approved dollar.</span>
           <a
             href="/login"
-            className="inline-flex items-center gap-1 rounded-full border border-white px-3.5 py-1 text-[13px] text-white transition hover:bg-white hover:text-iris-pulse"
+            className="inline-flex items-center gap-1 rounded-full border border-white/40 px-3.5 py-1 text-[13px] text-white transition hover:bg-white hover:text-carbon"
           >
             Claim lifetime <span aria-hidden>→</span>
           </a>

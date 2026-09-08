@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 import {
   ArrowRight,
   ArrowUpRight,
@@ -37,23 +38,18 @@ const stats = [
 const steps = [
   {
     n: "01",
-    title: "Lock scope",
-    body: "Write the scope, set the USD price + included revisions, send a no-login approval link.",
+    title: "Lock the agreement",
+    body: "Write the scope, set the USD price and included revisions, then send a simple no-login approval link.",
   },
   {
     n: "02",
-    title: "Client approves",
-    body: "One click freezes a timestamped snapshot. Anything after this is quoted separately.",
+    title: "Approve every change",
+    body: "One click freezes the original agreement. New requests show their +$ and +days before they become work.",
   },
   {
     n: "03",
-    title: "Change orders",
-    body: "Every “quick extra” becomes a priced order: +$ and +days, approved or declined with a note.",
-  },
-  {
-    n: "04",
-    title: "Invoice",
-    body: "One click generates INV-001… from scope + approved changes only. Mark paid, print to PDF.",
+    title: "Invoice with confidence",
+    body: "One click generates an invoice from approved work only. Mark paid and keep the decision history attached.",
   },
 ];
 
@@ -92,26 +88,26 @@ export default function Landing() {
               Built for freelancers fighting scope creep
             </p>
             <h1 className="font-display mt-4 text-[52px] leading-[1.03] text-obsidian-ink md:text-[76px]">
-              <MaskReveal>Stop losing</MaskReveal>
-              <MaskReveal delay={0.08}>money to “just</MaskReveal>
-              <MaskReveal delay={0.16}>one more thing.”</MaskReveal>
+              <MaskReveal>Keep scope clear.</MaskReveal>
+              <MaskReveal delay={0.08}>Get changes</MaskReveal>
+              <MaskReveal delay={0.16}>approved.</MaskReveal>
             </h1>
             <p className="mt-4 max-w-lg text-lg text-fog">
-              Scopease locks the original scope with one-click client approval, turns every new
-              request into a priced change order, and invoices only approved work.
+              The calm way to turn a brief into an agreement, every extra into a clear decision,
+              and approved work into an invoice.
             </p>
             <div className="mt-6 flex flex-wrap gap-3">
               <a
                 href="/dashboard"
                 className="inline-flex items-center gap-1.5 rounded-full bg-obsidian-ink px-5 py-3 text-[15px] font-medium text-white transition hover:bg-carbon"
               >
-                Get started <ArrowRight className="h-3.5 w-3.5" />
+                Create a project <ArrowRight className="h-3.5 w-3.5" />
               </a>
               <a
-                href="/projects/new"
+                href="#workflow"
                 className="inline-flex items-center gap-1.5 rounded-full border border-obsidian-ink bg-transparent px-5 py-3 text-[15px] font-medium text-obsidian-ink transition hover:bg-obsidian-ink hover:text-white"
               >
-                Talk to sales
+                See the workflow
               </a>
             </div>
             {/* Proof row — outcome numbers, editorial hairlines */}
@@ -170,11 +166,11 @@ export default function Landing() {
         <div className="mx-auto w-full max-w-6xl px-4 py-14 md:py-20">
           <FadeUp className="text-center">
             <h2 className="font-display mx-auto max-w-2xl text-[38px] leading-[1.15] text-white md:text-[56px] md:leading-[1.07]">
-              <MaskReveal>Everything between</MaskReveal>
-              <MaskReveal delay={0.08}>“yes” and “paid”</MaskReveal>
+              <MaskReveal>Clear decisions,</MaskReveal>
+              <MaskReveal delay={0.08}>not more admin.</MaskReveal>
             </h2>
             <p className="mx-auto mt-3 max-w-xl text-base text-fog">
-              Three primitives that turn vague briefs into collected revenue.
+              Three proof points that let clients say yes without another portal or a pile of paperwork.
             </p>
           </FadeUp>
           <div className="mt-10 grid gap-4 md:grid-cols-3">
@@ -268,12 +264,12 @@ export default function Landing() {
       </section>
 
       {/* HOW IT WORKS — editorial index rows */}
-      <section aria-label="How it works" className="border-t border-obsidian-ink/10 bg-canvas">
+      <section id="workflow" aria-label="How it works" className="border-t border-obsidian-ink/10 bg-canvas">
         <div className="mx-auto w-full max-w-6xl px-4 py-14 md:py-20">
           <FadeUp>
             <p className="text-xs font-bold uppercase tracking-widest text-fog">How it works</p>
             <h2 className="font-display mt-1 text-[38px] leading-[1.15] text-obsidian-ink">
-              Four steps from vague brief to paid invoice
+              Three steps from brief to paid invoice
             </h2>
           </FadeUp>
           <ol className="mt-8">
@@ -312,12 +308,12 @@ export default function Landing() {
                   <li>· Approval links + snapshots</li>
                   <li>· Change orders + invoices</li>
                 </ul>
-                <a
+                <Link
                   href="/projects/new"
                   className="mt-6 rounded-full border border-obsidian-ink px-4 py-2 text-center text-[15px] font-medium text-obsidian-ink transition hover:bg-obsidian-ink hover:text-white"
                 >
                   Start free
-                </a>
+                </Link>
               </div>
             </FadeUp>
             <FadeUp delay={0.06}>
@@ -386,12 +382,12 @@ export default function Landing() {
             ))}
           </div>
           <FadeUp className="mt-8 text-center">
-            <a
+            <Link
               href="/projects/new"
               className="inline-flex items-center gap-1.5 rounded-full bg-obsidian-ink px-5 py-3 text-[15px] font-medium text-white transition hover:bg-carbon"
             >
               <FileText className="h-4 w-4" /> Lock your next scope today
-            </a>
+            </Link>
           </FadeUp>
         </div>
       </section>
