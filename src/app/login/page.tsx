@@ -14,6 +14,7 @@ import {
   Receipt,
 } from "lucide-react";
 import { Button, Card, Input, Notice } from "@/components/ui";
+import { createBrowser, createLinkClient } from "@/lib/supabase-browser";
 
 const configured = Boolean(
   process.env.NEXT_PUBLIC_SUPABASE_URL &&
@@ -32,12 +33,13 @@ const MODES: { id: Mode; label: string }[] = [
 function LoginInner() {
   const router = useRouter();
   const params = useSearchParams();
+  // Placeholder client when env is missing so hooks run unconditionally;
+  // the page renders the "not configured" notice instead of the form.
   const supabase = useMemo(
     () =>
-      createBrowserClient(
-        process.env.NEXT_PUBLIC_SUPABASE_URL ?? "https://placeholder.supabase.co",
-        process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY ?? "placeholder"
-      ),
+      configured
+        ? createBrowser()
+        : createBrowserClient("https://placeholder.supabase.co", "placeholder"),
     []
   );
 
@@ -86,7 +88,9 @@ function LoginInner() {
     e.preventDefault();
     setLoading("magic");
     setError("");
-    const { error: err } = await supabase.auth.signInWithOtp({
+    // Link-issuing client (implicit flow) so the email carries a token link
+    // redeemable on any device — not a PKCE code locked to this browser.
+    const { error: err } = await createLinkClient().auth.signInWithOtp({
       email: email.trim(),
       options: { emailRedirectTo: callbackUrl() },
     });
@@ -112,7 +116,7 @@ function LoginInner() {
     e.preventDefault();
     setLoading("password");
     setError("");
-    const { data, error: err } = await supabase.auth.signUp({
+    const { data, error: err } = await createLinkClient().auth.signUp({
       email: email.trim(),
       password,
       options: { emailRedirectTo: callbackUrl() },
@@ -124,13 +128,21 @@ function LoginInner() {
     }
     // Email confirmation ON → no session yet, user must click the link.
     if (!data.session) setSent(true);
-    else router.push("/dashboard");
+    else {
+      // Confirmation OFF → Supabase returned a session on the link client
+      // (which doesn't persist); move it onto the cookie-backed client.
+      await supabase.auth.setSession({
+        access_token: data.session.access_token,
+        refresh_token: data.session.refresh_token,
+      });
+      router.push("/dashboard");
+    }
   }
 
   async function signInGoogle() {
     setLoading("google");
     setError("");
-    const { error: err } = await supabase.auth.signInWithOAuth({
+    const { error: err } = await createLinkClient().auth.signInWithOAuth({
       provider: "google",
       options: { redirectTo: callbackUrl() },
     });
@@ -189,8 +201,7 @@ function LoginInner() {
                 <MailCheck className="mt-0.5 h-4 w-4 shrink-0" />
                 <span>
                   Check <strong>{email}</strong> for the login link — it arrives in a
-                  minute or two. Click it on <strong>this device</strong> to finish
-                  signing in.
+                  minute or two. Click it on any device to finish signing in.
                 </span>
               </span>
             </Notice>

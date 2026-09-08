@@ -1,10 +1,10 @@
 "use client";
 
-import { createBrowserClient } from "@supabase/ssr";
 import { useRouter, useSearchParams } from "next/navigation";
 import { Suspense, useEffect, useMemo, useState } from "react";
 import { Loader2 } from "lucide-react";
 import { Notice } from "@/components/ui";
+import { createBrowser } from "@/lib/supabase-browser";
 
 const VALID_OTP_TYPES = ["signup", "magiclink", "recovery", "email_change", "email"] as const;
 type OtpType = (typeof VALID_OTP_TYPES)[number];
@@ -13,14 +13,7 @@ function CallbackInner() {
   const router = useRouter();
   const params = useSearchParams();
   const [error, setError] = useState("");
-  const supabase = useMemo(
-    () =>
-      createBrowserClient(
-        process.env.NEXT_PUBLIC_SUPABASE_URL!,
-        process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!
-      ),
-    []
-  );
+  const supabase = useMemo(() => createBrowser(), []);
 
   useEffect(() => {
     (async () => {
