@@ -25,6 +25,48 @@ export function FadeUp({
   );
 }
 
+/* Line-mask reveal — kinetic editorial headline lines */
+export function MaskReveal({
+  children,
+  delay = 0,
+  className,
+}: {
+  children: ReactNode;
+  delay?: number;
+  className?: string;
+}) {
+  return (
+    <span className={`block overflow-hidden pb-[0.08em] ${className ?? ""}`}>
+      <motion.span
+        className="block"
+        initial={{ y: "110%" }}
+        whileInView={{ y: "0%" }}
+        viewport={{ once: true, margin: "-40px" }}
+        transition={{ duration: 0.7, delay, ease: [0.22, 1, 0.36, 1] }}
+      >
+        {children}
+      </motion.span>
+    </span>
+  );
+}
+
+/* Infinite type band — duplicated track, aria-safe */
+export function Marquee({ items }: { items: string[] }) {
+  const row = [...items, ...items];
+  return (
+    <div className="overflow-hidden" aria-hidden>
+      <div className="animate-marquee flex w-max items-center gap-8 pr-8">
+        {row.map((t, i) => (
+          <span key={i} className="flex items-center gap-8 whitespace-nowrap">
+            <span className="font-display text-[26px] leading-[1.13] text-white">{t}</span>
+            <span className="h-1.5 w-1.5 rounded-full bg-iris-pulse" />
+          </span>
+        ))}
+      </div>
+    </div>
+  );
+}
+
 export function HeroArt() {
   return (
     <motion.div
