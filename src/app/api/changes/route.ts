@@ -1,29 +1,27 @@
 import { NextResponse } from "next/server";
+import { apiError, rpcError } from "@/lib/api";
 import { supabaseServer } from "@/lib/supabase";
-import { signToken } from "@/lib/tokens";
+import { changeLink, signToken } from "@/lib/tokens";
+import { jsonBody, money, nonNegativeInteger, optionalText, requiredText } from "@/lib/validation";
 
 // POST /api/changes — log change request → quote USD+days → shareable link; project → Ready to Invoice only via invoice gen
 export async function POST(req: Request) {
+ try {
   const sb = await supabaseServer();
   const { data: { user } } = await sb.auth.getUser();
   if (!user) return NextResponse.json({ error: "Login required" }, { status: 401 });
-  const b = await req.json();
-  if (!b.project_id || !b.title) return NextResponse.json({ error: "Project + title required" }, { status: 400 });
-
-  const { data: c, error } = await sb.from("change_requests").insert({
-    project_id: b.project_id,
-    title: b.title,
-    description: b.description ?? "",
-    extra_cost_usd: b.extra_cost_usd ?? 0,
-    extra_days: b.extra_days ?? 0,
-    status: "Awaiting Approval",
-  }).select("id").single();
-  if (error) return NextResponse.json({ error: error.message }, { status: 400 });
-
-  const { token, expiresAt } = signToken({ kind: "change", changeId: c.id });
-  await sb.from("change_requests").update({ approval_token: token, approval_token_expires_at: expiresAt.toISOString() }).eq("id", c.id);
+  const b = await jsonBody(req);
+  if (typeof b.project_id !== "string") return NextResponse.json({ error: "Project is required." }, { status: 400 });
+  const title = requiredText(b.title, "Change title", 300); const description = optionalText(b.description, "Description", 10000) ?? "";
+  const cost = money(b.extra_cost_usd, "Extra cost"); const days = nonNegativeInteger(b.extra_days, "Extra days", 100000);
+  // Generate an id up front so the signed link and record are committed together by the RPC.
+  const changeId = crypto.randomUUID(); const { token, expiresAt } = signToken({ kind: "change", changeId });
+  const { data, error } = await sb.rpc("create_change_quote", { p_change_id: changeId, p_project_id: b.project_id, p_title: title, p_description: description, p_cost: cost, p_days: days, p_token: token, p_expires_at: expiresAt.toISOString() });
+  const response = rpcError(error); if (response) return response;
+  if (data !== changeId) return NextResponse.json({ error: "Could not create the change order." }, { status: 400 });
   return NextResponse.json({
     message: "Change order ready — share the link (WhatsApp button on project page).",
-    url: `${process.env.NEXT_PUBLIC_APP_URL}/c/${token}`,
+    url: changeLink(token),
   });
+ } catch (error) { return apiError(error); }
 }

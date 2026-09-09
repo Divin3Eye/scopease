@@ -16,11 +16,7 @@ export default async function InvoicePage({ params }: { params: Promise<{ id: st
   const { data: inv } = await sb.from("invoices").select("*").eq("id", id).single();
   if (!inv) return <Notice tone="error">Invoice not found.</Notice>;
   const { data: project } = await sb.from("projects").select("*").eq("id", inv.project_id).single();
-  const { data: changes } = await sb
-    .from("change_requests")
-    .select("*")
-    .eq("project_id", inv.project_id)
-    .eq("status", "Approved");
+  const { data: lines } = await sb.from("invoice_lines").select("*").eq("invoice_id", inv.id).order("created_at");
 
   return (
     <div className="mx-auto max-w-2xl space-y-4">
@@ -54,16 +50,10 @@ export default async function InvoicePage({ params }: { params: Promise<{ id: st
               </tr>
             </thead>
             <tbody>
-              <tr className="border-t border-zinc-100">
-                <td className="py-2.5 text-zinc-700">Original scope</td>
-                <td className="py-2.5 text-right font-medium text-zinc-950">
-                  {fmtUSD(project?.base_price_usd ?? 0)}
-                </td>
-              </tr>
-              {(changes ?? []).map((c) => (
-                <tr key={c.id} className="border-t border-zinc-100">
-                  <td className="py-2.5 text-zinc-700">{c.title}</td>
-                  <td className="py-2.5 text-right font-medium text-zinc-950">{fmtUSD(c.extra_cost_usd)}</td>
+              {(lines ?? []).map((line) => (
+                <tr key={line.id} className="border-t border-zinc-100">
+                  <td className="py-2.5 text-zinc-700">{line.description}</td>
+                  <td className="py-2.5 text-right font-medium text-zinc-950">{fmtUSD(line.amount_usd)}</td>
                 </tr>
               ))}
               <tr className="border-t border-zinc-100">

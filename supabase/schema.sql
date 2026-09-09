@@ -1,4 +1,4 @@
--- Scopease Phase 1 MVP schema — run in Supabase SQL Editor
+-- Scopease Phase 1 MVP base schema — run this first, then every file in supabase/migrations/ in order.
 -- Requires: Supabase Auth enabled (Google + Magic Link), Storage bucket `snapshots` (private)
 
 -- Profiles (1 row per freelancer, mirrors auth.users)

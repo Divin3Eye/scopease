@@ -44,6 +44,8 @@ export type ChangeRequest = {
   approval_token: string | null;
   approval_token_expires_at: string | null;
   decided_at: string | null;
+  declined_at?: string | null;
+  initiated_by?: "freelancer" | "client";
   created_at: string;
 };
 
@@ -58,6 +60,17 @@ export type Invoice = {
   paid_at: string | null;
   paid_by: string | null;
   razorpay_link: string | null;
+};
+
+export type InvoiceLine = {
+  id: string;
+  invoice_id: string;
+  project_id: string;
+  source_kind: "scope" | "change";
+  source_change_request_id: string | null;
+  description: string;
+  amount_usd: number;
+  quantity: number;
 };
 
 export const fmtUSD = (n: number | string) =>

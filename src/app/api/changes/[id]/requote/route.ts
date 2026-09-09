@@ -1,21 +1,27 @@
 import { NextResponse } from "next/server";
+import { apiError, rpcError } from "@/lib/api";
 import { supabaseServer } from "@/lib/supabase";
-import { signToken } from "@/lib/tokens";
+import { changeLink, signToken } from "@/lib/tokens";
+import { jsonBody, money, nonNegativeInteger, optionalText, requiredText } from "@/lib/validation";
 
 // POST /api/changes/[id]/requote { extra_cost_usd?, extra_days?, title?, description? }
 // Declined/Draft → fresh quote + fresh 14-day link
 export async function POST(req: Request, { params }: { params: Promise<{ id: string }> }) {
+ try {
   const { id } = await params;
   const sb = await supabaseServer();
   const { data: { user } } = await sb.auth.getUser();
   if (!user) return NextResponse.json({ error: "Login required" }, { status: 401 });
-  const b = await req.json();
-  const patch: Record<string, unknown> = { status: "Awaiting Approval", decline_note: null };
-  for (const k of ["extra_cost_usd", "extra_days", "title", "description"]) if (b[k] !== undefined) patch[k] = b[k];
+  const b = await jsonBody(req);
+  const { data: existing } = await sb.from("change_requests").select("title, description, extra_cost_usd, extra_days").eq("id", id).single();
+  if (!existing) return NextResponse.json({ error: "Change request not found." }, { status: 404 });
+  const title = b.title === undefined ? existing.title : requiredText(b.title, "Change title", 300);
+  const description = b.description === undefined ? existing.description : optionalText(b.description, "Description", 10000) ?? "";
+  const cost = b.extra_cost_usd === undefined ? Number(existing.extra_cost_usd) : money(b.extra_cost_usd, "Extra cost");
+  const days = b.extra_days === undefined ? Number(existing.extra_days) : nonNegativeInteger(b.extra_days, "Extra days", 100000);
   const { token, expiresAt } = signToken({ kind: "change", changeId: id });
-  patch.approval_token = token;
-  patch.approval_token_expires_at = expiresAt.toISOString();
-  const { error } = await sb.from("change_requests").update(patch).eq("id", id);
-  if (error) return NextResponse.json({ error: error.message }, { status: 400 });
-  return NextResponse.json({ message: "Re-quoted — new link valid 14 days.", url: `${process.env.NEXT_PUBLIC_APP_URL}/c/${token}` });
+  const { error } = await sb.rpc("requote_change", { p_change_id: id, p_title: title, p_description: description, p_cost: cost, p_days: days, p_token: token, p_expires_at: expiresAt.toISOString() });
+  const response = rpcError(error); if (response) return response;
+  return NextResponse.json({ message: "Re-quoted — new link valid 14 days.", url: changeLink(token) });
+ } catch (error) { return apiError(error); }
 }

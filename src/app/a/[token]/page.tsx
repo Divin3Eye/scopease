@@ -3,6 +3,7 @@ import { isSupabaseConfigured, supabaseAdmin } from "@/lib/supabase";
 import { verifyToken } from "@/lib/tokens";
 import { fmtUSD } from "@/lib/types";
 import ApproveButton from "./approve-button";
+import ClientChangeForm from "./client-change-form";
 import { Card, Notice } from "@/components/ui";
 
 function BadLink({ msg }: { msg: string }) {
@@ -52,10 +53,10 @@ export default async function ScopeApproval({ params }: { params: Promise<{ toke
     return <BadLink msg="This link expired after 14 days. Ask your freelancer to resend it." />;
   if (p.scope_approved_at)
     return (
-      <Notice tone="success">
-        Already approved on {new Date(p.scope_approved_at).toLocaleString()} — thank you! A frozen copy is
-        saved.
-      </Notice>
+      <div className="mx-auto max-w-lg space-y-4">
+        <Notice tone="success">Already approved on {new Date(p.scope_approved_at).toLocaleString()} — thank you! A frozen approval record is saved.</Notice>
+        <ClientChangeForm projectId={p.id} token={token} />
+      </div>
     );
 
   return (
