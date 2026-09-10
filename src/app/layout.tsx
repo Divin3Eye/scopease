@@ -57,7 +57,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
         >
           Skip to content
         </a>
-        <div className="bg-carbon px-6 py-2.5 text-center text-[13px] font-medium text-white">
+        {!userEmail && <div className="bg-carbon px-6 py-2.5 text-center text-[13px] font-medium text-white">
           <span className="mr-3">Keep scope clear. Keep every approved dollar.</span>
           <a
             href="/login"
@@ -65,7 +65,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
           >
             Claim lifetime <span aria-hidden>→</span>
           </a>
-        </div>
+        </div>}
         <header className="sticky top-0 z-40 border-b border-obsidian-ink/15 bg-canvas/95 backdrop-blur">
           <div className="mx-auto flex h-16 w-full max-w-6xl items-center justify-between px-4">
             <a href="/" className="flex items-center gap-2" aria-label="Scopease home">
@@ -100,18 +100,6 @@ export default async function RootLayout({ children }: { children: React.ReactNo
               ) : (
                 <>
                   <a
-                    href="/dashboard"
-                    className="rounded-lg px-3 py-1.5 text-obsidian-ink transition hover:bg-black/5"
-                  >
-                    Dashboard
-                  </a>
-                  <a
-                    href="/projects/new"
-                    className="hidden rounded-lg px-3 py-1.5 text-obsidian-ink transition hover:bg-black/5 sm:inline"
-                  >
-                    Pricing
-                  </a>
-                  <a
                     href="/login"
                     className="ml-1 rounded-full border border-obsidian-ink bg-transparent px-[18px] py-2 text-[15px] font-medium text-obsidian-ink transition hover:bg-obsidian-ink hover:text-white"
                   >
@@ -140,24 +128,24 @@ export default async function RootLayout({ children }: { children: React.ReactNo
             <nav aria-label="Product">
               <p className="text-sm font-bold text-obsidian-ink">Product</p>
               <ul className="mt-2.5 space-y-2.5 text-sm">
-                <li>
+                {userEmail && <li>
                   <a className="text-fog transition hover:text-iris-pulse" href="/dashboard">
                     Dashboard
                   </a>
-                </li>
-                <li>
+                </li>}
+                {userEmail && <li>
                   <a
                     className="text-fog transition hover:text-iris-pulse"
                     href="/projects/new"
                   >
                     New project
                   </a>
-                </li>
-                <li>
+                </li>}
+                {!userEmail && <li>
                   <a className="text-fog transition hover:text-iris-pulse" href="/login">
                     Login
                   </a>
-                </li>
+                </li>}
               </ul>
             </nav>
             <nav aria-label="Company">

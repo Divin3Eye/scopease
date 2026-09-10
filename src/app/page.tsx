@@ -2,6 +2,8 @@ import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
 import { ArrowRight, Check, FileCheck2, ReceiptText, Send } from "lucide-react";
+import { redirect } from "next/navigation";
+import { isSupabaseConfigured, supabaseServer } from "@/lib/supabase";
 
 export const metadata: Metadata = {
   title: "Scopease — Make every project feel certain",
@@ -20,6 +22,15 @@ const steps = [
 ];
 
 export default function Landing() {
+  return <LandingWithSession />;
+}
+
+async function LandingWithSession() {
+  if (isSupabaseConfigured()) {
+    const sb = await supabaseServer();
+    const { data: { user } } = await sb.auth.getUser();
+    if (user) redirect("/dashboard");
+  }
   return (
     <div className="-mx-4 -mt-8 overflow-hidden bg-canvas md:-mt-12">
       <section className="relative isolate">

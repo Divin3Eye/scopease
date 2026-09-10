@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 import { supabaseServer } from "@/lib/supabase";
-import { signToken } from "@/lib/tokens";
+import { audit, newInviteToken } from "@/lib/approval-security";
 
 // POST /api/projects/[id]/approve-link — (re)generate 14-day signed approval link
 export async function POST(_req: Request, { params }: { params: Promise<{ id: string }> }) {
@@ -9,13 +9,21 @@ export async function POST(_req: Request, { params }: { params: Promise<{ id: st
   const { data: { user } } = await sb.auth.getUser();
   if (!user) return NextResponse.json({ error: "Login required" }, { status: 401 });
 
-  const { token, expiresAt } = signToken({ kind: "scope", projectId: id });
-  const { error } = await sb.from("projects").update({
-    scope_token: token, scope_token_expires_at: expiresAt.toISOString(), status: "Awaiting Approval",
-  }).eq("id", id).eq("owner_id", user.id);
-  if (error) return NextResponse.json({ error: error.message }, { status: 400 });
+  const { data: project } = await sb.from("projects").select("client_email, scope_text, base_price_usd, revisions_included").eq("id", id).eq("owner_id", user.id).single();
+  if (!project) return NextResponse.json({ error: "Project not found." }, { status: 404 });
+  const { token, hash } = newInviteToken();
+  const expiresAt = new Date(Date.now() + 15 * 60 * 1000);
+  const { data: invite, error } = await sb.from("approval_invitations").insert({
+    project_id: id, intended_email: project.client_email, token_hash: hash,
+    scope_version: `${project.scope_text}:${project.base_price_usd}:${project.revisions_included}`,
+    expires_at: expiresAt.toISOString(),
+  }).select("id, project_id, change_request_id, scope_version, change_order_version, expires_at").single();
+  if (error || !invite) return NextResponse.json({ error: error?.message ?? "Unable to create invitation." }, { status: 400 });
+  const update = await sb.from("projects").update({ status: "Awaiting Approval" }).eq("id", id).eq("owner_id", user.id);
+  if (update.error) return NextResponse.json({ error: update.error.message }, { status: 400 });
+  await audit("invite_created", invite, user.id);
   return NextResponse.json({
-    message: "Approval link ready — valid 14 days, no login needed for client.",
+    message: "Approval invitation ready — the client must sign in and verify their email.",
     url: `${process.env.NEXT_PUBLIC_APP_URL}/a/${token}`,
   });
 }

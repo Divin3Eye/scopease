@@ -4,39 +4,20 @@ import { verifyToken } from "@/lib/tokens";
 import { fmtUSD } from "@/lib/types";
 import ChangeDecision from "./decision";
 import { Card, Notice } from "@/components/ui";
+import { currentUser, entitledInvite, sameEmail } from "@/lib/approval-security";
 
 export async function generateMetadata({ params }: { params: Promise<{ token: string }> }): Promise<Metadata> {
   const { token } = await params;
-  const payload = verifyToken(token);
-  if (!payload || payload.kind !== "change") return { title: "Scopease — change order" };
-  if (!isSupabaseConfigured()) return { title: "Scopease — change order" };
-  let c: { title: string; extra_cost_usd: number; extra_days: number } | null = null;
-  try {
-    const sb = supabaseAdmin();
-    ({ data: c } = await sb
-      .from("change_requests")
-      .select("title, extra_cost_usd, extra_days")
-      .eq("approval_token", token)
-      .single());
-  } catch {
-    /* setup hint shown on page body */
-  }
-  const title = c ? `${c.title} — ${fmtUSD(c.extra_cost_usd)} · +${c.extra_days}d` : "Change order approval";
-  return {
-    title: `Change order: ${title}`,
-    description: "Approve or decline this change order with one click. No login needed.",
-    openGraph: {
-      title: `Change order: ${title}`,
-      description: "Approve or decline — declined quotes return for re-quote.",
-    },
-  };
+  return { title: "Scopease change-order invitation", description: "Sign in and verify your email to review this invitation." };
 }
 
 export default async function ChangeApproval({ params }: { params: Promise<{ token: string }> }) {
   const { token } = await params;
-  const payload = verifyToken(token);
-  if (!payload || payload.kind !== "change")
-    return <Notice tone="error">Invalid or expired link (14 days). Ask your freelancer for a fresh link.</Notice>;
+  const invite = await entitledInvite(token);
+  if (!invite || !invite.change_request_id) return <Notice tone="error">This change-order invitation is invalid, expired, used, or revoked.</Notice>;
+  const user = await currentUser();
+  if (!user) return <Notice tone="accent">Sign in or create the invited client account before reviewing this change order.</Notice>;
+  if (!user.email_confirmed_at || !sameEmail(user.email, invite.intended_email)) return <Notice tone="error">Verify the invited client account before reviewing this change order.</Notice>;
   if (!isSupabaseConfigured())
     return (
       <Notice tone="error">
@@ -44,9 +25,8 @@ export default async function ChangeApproval({ params }: { params: Promise<{ tok
       </Notice>
     );
   const sb = supabaseAdmin();
-  const { data: c } = await sb.from("change_requests").select("*").eq("id", payload.changeId).single();
-  if (!c || c.approval_token !== token)
-    return <Notice tone="error">This link was replaced — please use the latest link.</Notice>;
+  const { data: c } = await sb.from("change_requests").select("*").eq("id", invite.change_request_id).single();
+  if (!c) return <Notice tone="error">This change order is no longer available.</Notice>;
   if (c.status === "Approved")
     return (
       <Notice tone="success">

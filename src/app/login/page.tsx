@@ -82,7 +82,7 @@ function LoginInner() {
       </div>
     );
 
-  const callbackUrl = () => `${location.origin}/auth/callback?next=/dashboard`;
+  const callbackUrl = () => `${location.origin}/auth/callback?next=${encodeURIComponent(params.get("next") ?? "/dashboard")}`;
 
   async function sendMagicLink(e: React.FormEvent) {
     e.preventDefault();
@@ -109,7 +109,7 @@ function LoginInner() {
     });
     setLoading("none");
     if (err) setError(err.message);
-    else router.push("/dashboard");
+    else router.push(params.get("next") ?? "/dashboard");
   }
 
   async function signUp(e: React.FormEvent) {
@@ -135,7 +135,7 @@ function LoginInner() {
         access_token: data.session.access_token,
         refresh_token: data.session.refresh_token,
       });
-      router.push("/dashboard");
+      router.push(params.get("next") ?? "/dashboard");
     }
   }
 
