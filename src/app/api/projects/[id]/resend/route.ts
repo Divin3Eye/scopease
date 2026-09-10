@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 import { supabaseServer } from "@/lib/supabase";
-import { signToken } from "@/lib/tokens";
+import { audit, newInviteToken } from "@/lib/approval-security";
 
 // POST /api/projects/[id]/resend — rotate token (fresh 14 days) = one-click nudge
 // Phase 1: returns fresh link + pre-filled WhatsApp/email text. Phase 2: Resend email via API.
@@ -12,16 +12,22 @@ export async function POST(_req: Request, { params }: { params: Promise<{ id: st
   const { data: p } = await sb.from("projects").select("*").eq("id", id).eq("owner_id", user.id).single();
   if (!p) return NextResponse.json({ error: "Not found" }, { status: 404 });
 
-  const { token, expiresAt } = signToken({ kind: "scope", projectId: id });
-  await sb.from("projects").update({
-    scope_token: token, scope_token_expires_at: expiresAt.toISOString(), status: "Awaiting Approval",
-  }).eq("id", id);
+  const { token, hash } = newInviteToken();
+  const expiresAt = new Date(Date.now() + 15 * 60 * 1000);
+  const { data: invite, error } = await sb.from("approval_invitations").insert({
+    project_id: id, intended_email: p.client_email, token_hash: hash,
+    scope_version: `${p.scope_text}:${p.base_price_usd}:${p.revisions_included}`,
+    expires_at: expiresAt.toISOString(),
+  }).select("id, project_id, change_request_id, scope_version, change_order_version, expires_at").single();
+  if (error || !invite) return NextResponse.json({ error: "Unable to create a fresh invitation." }, { status: 400 });
+  await sb.from("projects").update({ status: "Awaiting Approval" }).eq("id", id);
+  await audit("invite_created", invite, user.id);
   const url = `${process.env.NEXT_PUBLIC_APP_URL}/a/${token}`;
   return NextResponse.json({
-    message: `Nudge ready — send to ${p.client_email} (email sending via Resend lands in Phase 2).`,
+    message: "Nudge ready — send the prepared message below. The client will sign in and verify their email before acting.",
     url,
-    whatsapp: `https://wa.me/?text=${encodeURIComponent(`Hi ${p.client_name}! Quick nudge — please approve your project scope here: ${url}`)}`,
+    whatsapp: `https://wa.me/?text=${encodeURIComponent(`Hi ${p.client_name}! Quick nudge — I’ve sent your project scope for review. Please sign in or create your client account, verify your email, and approve it here: ${url}`)}`,
     email_subject: `Please approve your project scope — ${p.client_name}`,
-    email_body: `Hi ${p.client_name},\n\nPlease review and approve your project scope (${url}). It takes one click, no login needed. Anything after approval will be quoted separately.\n\nThanks!`,
+    email_body: `Hi ${p.client_name},\n\nI’ve sent your project scope for review: ${url}\n\nPlease sign in or create your client account, verify your email, and then approve the scope. Anything after approval will be quoted separately.\n\nThanks!`,
   });
 }

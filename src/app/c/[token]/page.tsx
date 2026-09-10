@@ -1,13 +1,11 @@
 import type { Metadata } from "next";
 import { isSupabaseConfigured, supabaseAdmin } from "@/lib/supabase";
-import { verifyToken } from "@/lib/tokens";
 import { fmtUSD } from "@/lib/types";
 import ChangeDecision from "./decision";
 import { Card, Notice } from "@/components/ui";
 import { currentUser, entitledInvite, sameEmail } from "@/lib/approval-security";
 
-export async function generateMetadata({ params }: { params: Promise<{ token: string }> }): Promise<Metadata> {
-  const { token } = await params;
+export async function generateMetadata(): Promise<Metadata> {
   return { title: "Scopease change-order invitation", description: "Sign in and verify your email to review this invitation." };
 }
 

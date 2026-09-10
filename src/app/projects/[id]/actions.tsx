@@ -61,7 +61,7 @@ export default function ProjectActions({
       <Card>
         <h2 className="font-semibold text-zinc-950">Client approval link</h2>
         <p className="mt-0.5 text-sm text-zinc-500">
-          Signed link, expires in 14 days, no client login needed.
+          Verified invitation, expires shortly, and requires the invited client to sign in and verify their email.
         </p>
         <div className="mt-3 flex flex-wrap gap-2">
           <button
@@ -93,7 +93,7 @@ export default function ProjectActions({
               </button>
               <a
                 className="inline-flex items-center gap-1.5 rounded-xl border border-zinc-200 bg-white px-3.5 py-2 text-sm font-medium text-zinc-800 transition hover:bg-zinc-50"
-                href={`https://wa.me/?text=${encodeURIComponent(`Hi ${p.client_name}! Please approve your project scope here: ${approvalUrl}`)}`}
+                href={`https://wa.me/?text=${encodeURIComponent(`Hi ${p.client_name}! I’ve sent your project scope for review. Please sign in or create your client account, verify your email, and approve it here: ${approvalUrl}`)}`}
                 target="_blank"
                 rel="noreferrer"
               >

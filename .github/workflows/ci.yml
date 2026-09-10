@@ -35,7 +35,13 @@ jobs:
           node-version: 24
           cache: npm
       - run: npm ci
-      - run: npm run test:integration
+      - name: Run disposable Supabase integration when configured
+        run: |
+          if [ -z "$TEST_SUPABASE_URL" ] || [ -z "$TEST_SUPABASE_ANON_KEY" ] || [ -z "$TEST_SUPABASE_SERVICE_ROLE_KEY" ] || [ "$TEST_SUPABASE_CONFIRM" != "run-disposable-test" ]; then
+            echo "Dedicated Supabase test secrets are not configured; skipping disposable integration."
+            exit 0
+          fi
+          npm run test:integration
         env:
           TEST_SUPABASE_URL: ${{ secrets.TEST_SUPABASE_URL }}
           TEST_SUPABASE_ANON_KEY: ${{ secrets.TEST_SUPABASE_ANON_KEY }}

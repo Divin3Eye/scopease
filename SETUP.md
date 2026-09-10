@@ -25,6 +25,10 @@ npm run dev                  # http://localhost:3000
 5. **Token secret** — generate (`openssl rand -base64 32`) → `APPROVAL_TOKEN_SECRET` in `.env.local` AND Vercel env. Set `NEXT_PUBLIC_APP_URL` to `http://localhost:3000` locally / your Vercel URL in prod.
 6. **Vercel** — https://vercel.com → Add New Project → import repo/folder → add the 5 env vars above → Deploy.
 
+## What's shipped in the MVP
+- Approval invitations are bound to the intended client email and scope version, expire, and require a signed-in, email-verified client account.
+- Project detail pages show immutable database-backed approval snapshots and audit events. These are the source of truth for proof records.
+
 ## What's stubbed (Phase 2)
 - Razorpay payment link (`razorpay_link` column exists, invoice shows “not connected yet”)
 - Actual email sending on resend (returns pre-filled subject/body + WhatsApp link instead; wire Resend in Phase 2)

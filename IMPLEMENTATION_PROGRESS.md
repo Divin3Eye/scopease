@@ -11,6 +11,7 @@ Completed in this working tree:
 - Applied staging migrations `20260909190000_launch_integrity.sql` and `20260909190100_fix_invoice_rpc.sql` using a process-scoped database URL that was cleared immediately after execution. The second migration fixes a column-name ambiguity found by the first disposable integration run.
 - Staging preflight and the rerun of the disposable integration flow passed: expiry, scope/change replay prevention, approved-change immutability, client-originated request creation, immutable invoice lines, duplicate-invoice prevention, cross-owner RLS, and payment completion.
 - Added `scripts/integration-supabase.cjs` and `npm run test:integration`. It requires explicit `TEST_SUPABASE_*` process environment variables plus `TEST_SUPABASE_CONFIRM=run-disposable-test`, creates/deletes disposable users, and cannot read `.env.local` or default to production. The checked-in command passed against the authorized staging environment. `supabase/.temp/` is ignored.
+- Project detail now presents immutable database-backed approval snapshots and audit events as the proof record. Resend/nudge responses include verified-client email and WhatsApp copy; CI skips the disposable integration safely when dedicated test secrets are absent.
 
 Remaining implementation sequence:
 
