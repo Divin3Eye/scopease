@@ -1,5 +1,5 @@
 import { isSupabaseConfigured, setupHint, supabaseServer } from "@/lib/supabase";
-import { fmtUSD, type Project } from "@/lib/types";
+import { fmtUSD, PROJECT_SELECT, type Project } from "@/lib/types";
 import { Card, EmptyState, Notice, StatusPill } from "@/components/ui";
 import DismissibleNotice from "@/components/dismissible-notice";
 import { ArrowRight, CheckCircle2, CircleAlert, FileCheck2, FolderKanban, Plus, Receipt, Send } from "lucide-react";
@@ -19,7 +19,7 @@ export default async function Dashboard() {
   const sb = await supabaseServer();
   const { data: { user } } = await sb.auth.getUser();
   if (!user) redirect("/login");
-  const { data: projects } = await sb.from("projects").select("id, owner_id, client_name, client_email, scope_text, base_price_usd, currency, revisions_included, revisions_used, status, scope_token, scope_token_expires_at, scope_approved_at, archived, created_at").eq("owner_id", user.id).order("created_at", { ascending: false });
+  const { data: projects } = await sb.from("projects").select(PROJECT_SELECT).eq("owner_id", user.id).order("created_at", { ascending: false });
   const list = (projects ?? []) as Project[];
   const live = list.filter((project) => !project.archived);
   const needsAttention = live.filter((project) => ["Draft", "Awaiting Approval"].includes(project.status));

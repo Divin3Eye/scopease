@@ -1,5 +1,5 @@
 import { isSupabaseConfigured, setupHint, supabaseServer } from "@/lib/supabase";
-import { fmtUSD, type ChangeRequest, type Invoice, type Project } from "@/lib/types";
+import { fmtUSD, PROJECT_SELECT, type ChangeRequest, type Invoice, type Project } from "@/lib/types";
 import { redirect } from "next/navigation";
 import ProjectActions from "./actions";
 import { Card, Notice, StatusPill } from "@/components/ui";
@@ -16,7 +16,7 @@ export default async function ProjectDetail({ params }: { params: Promise<{ id: 
   } = await sb.auth.getUser();
   if (!user) redirect("/login");
 
-  const { data: project } = await sb.from("projects").select("id, owner_id, client_name, client_email, scope_text, base_price_usd, currency, revisions_included, revisions_used, status, scope_token, scope_token_expires_at, scope_approved_at, archived, created_at").eq("id", id).single();
+  const { data: project } = await sb.from("projects").select(PROJECT_SELECT).eq("id", id).single();
   if (!project) return <Notice tone="error">Project not found.</Notice>;
   const p = project as Project;
   const [{ data: changes }, { data: invoices }, { data: proofSnapshots }, { data: proofAudit }, { data: messages }] = await Promise.all([
