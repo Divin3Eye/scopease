@@ -5,7 +5,7 @@ import { jsonBody, optionalText } from "@/lib/validation";
 import { audit, currentUser, entitledInvite, sameEmail } from "@/lib/approval-security";
 
 // POST /api/changes/[id]/decision { token, decision: Approved|Declined, decline_note? }
-// Approved → timestamped billable item + frozen snapshot. Declined → back to Draft Quote.
+// Approved -> timestamped billable item + saved approval record. Declined -> back to Draft Quote.
 export async function POST(req: Request, { params }: { params: Promise<{ id: string }> }) {
  try { const { id } = await params;
   const body = await jsonBody(req); const { token, decision } = body;
@@ -29,6 +29,6 @@ export async function POST(req: Request, { params }: { params: Promise<{ id: str
   const { error } = await sb.rpc("decide_change", { p_change_id: id, p_token: token, p_decision: decision, p_decline_note: decline_note, p_decided_at: now, p_snapshot_text: snapshotText });
   const response = rpcError(error); if (response) return response;
   await audit(decision === "Approved" ? "approved" : "rejected", invite, user.id, { decision });
-  return NextResponse.json(decision === "Approved" ? { decided_at: now, message: "Change approved and frozen." } : { decided_at: now, message: "Declined — your freelancer can re-quote it." });
+  return NextResponse.json(decision === "Approved" ? { decided_at: now, message: "Change approved and saved." } : { decided_at: now, message: "Declined — your freelancer can re-quote it." });
  } catch (error) { return apiError(error); }
 }

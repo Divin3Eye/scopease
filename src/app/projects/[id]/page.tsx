@@ -4,6 +4,7 @@ import { redirect } from "next/navigation";
 import ProjectActions from "./actions";
 import { Card, Notice, StatusPill } from "@/components/ui";
 import Link from "next/link";
+import ProjectMessages from "@/components/project-messages";
 
 export default async function ProjectDetail({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
@@ -38,6 +39,7 @@ export default async function ProjectDetail({ params }: { params: Promise<{ id: 
     .select("id, event_type, created_at, scope_version, change_order_version")
     .eq("project_id", id)
     .order("created_at", { ascending: false });
+  const { data: messages } = await sb.from("project_messages").select("id, author_role, author_name, body, created_at").eq("project_id", id).order("created_at");
   const overRevisions = p.revisions_used > p.revisions_included;
 
   return (
@@ -70,7 +72,7 @@ export default async function ProjectDetail({ params }: { params: Promise<{ id: 
         <p className="mt-2 text-xs text-zinc-500">
           Revisions: {p.revisions_used}/{p.revisions_included} ·{" "}
           {p.scope_approved_at
-            ? `Approved ${new Date(p.scope_approved_at).toLocaleString()} (frozen snapshot saved)`
+            ? `Approved ${new Date(p.scope_approved_at).toLocaleString()} (approval record saved)`
             : "Not yet approved"}
         </p>
       </Card>
@@ -80,11 +82,11 @@ export default async function ProjectDetail({ params }: { params: Promise<{ id: 
           <div>
             <p className="text-xs font-bold uppercase tracking-[0.16em] text-iris-pulse">Proof record</p>
             <h2 className="mt-1 font-semibold text-zinc-950">Immutable approval history</h2>
-            <p className="mt-1 max-w-xl text-sm text-zinc-500">Each approval is frozen with its amount and timestamp. This database record is the source of truth; PDF export remains a later addition.</p>
+            <p className="mt-1 max-w-xl text-sm text-zinc-500">Each approval is saved with its amount and timestamp. This record is the source of truth; PDF export remains a later addition.</p>
           </div>
-          <span className="rounded-full border border-zinc-200 bg-zinc-50 px-3 py-1 text-xs font-medium text-zinc-600">{proofSnapshots?.length ?? 0} frozen record{proofSnapshots?.length === 1 ? "" : "s"}</span>
+          <span className="rounded-full border border-zinc-200 bg-zinc-50 px-3 py-1 text-xs font-medium text-zinc-600">{proofSnapshots?.length ?? 0} saved record{proofSnapshots?.length === 1 ? "" : "s"}</span>
         </div>
-        {proofSnapshots?.length ? <div className="mt-4 space-y-2">{proofSnapshots.map((snapshot) => <div key={snapshot.id} className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-emerald-100 bg-emerald-50/60 p-3 text-sm"><div><p className="font-medium text-emerald-950">{snapshot.kind === "scope" ? "Original scope approved" : "Change order approved"}</p><p className="mt-0.5 text-xs text-emerald-800/75">{new Date(snapshot.approved_at).toLocaleString()} · snapshot frozen</p></div><strong className="text-emerald-900">{fmtUSD(snapshot.amount_usd)}</strong></div>)}</div> : <div className="mt-4 rounded-xl border border-dashed border-zinc-200 bg-zinc-50 p-4 text-sm text-zinc-500">No approval snapshot exists yet. Once the client gives a verified decision, the frozen record will appear here.</div>}
+        {proofSnapshots?.length ? <div className="mt-4 space-y-2">{proofSnapshots.map((snapshot) => <div key={snapshot.id} className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-emerald-100 bg-emerald-50/60 p-3 text-sm"><div><p className="font-medium text-emerald-950">{snapshot.kind === "scope" ? "Original scope approved" : "Change order approved"}</p><p className="mt-0.5 text-xs text-emerald-800/75">{new Date(snapshot.approved_at).toLocaleString()} · approval record saved</p></div><strong className="text-emerald-900">{fmtUSD(snapshot.amount_usd)}</strong></div>)}</div> : <div className="mt-4 rounded-xl border border-dashed border-zinc-200 bg-zinc-50 p-4 text-sm text-zinc-500">No approval record exists yet. Once the client gives a verified decision, the saved record will appear here.</div>}
         {proofAudit?.length ? <details className="mt-4 rounded-xl border border-zinc-200 bg-zinc-50 p-3"><summary className="cursor-pointer text-sm font-medium text-zinc-800">View audit events ({proofAudit.length})</summary><div className="mt-3 space-y-2">{proofAudit.map((event) => <div key={event.id} className="flex items-center justify-between gap-3 border-t border-zinc-200 pt-2 text-xs text-zinc-500"><span className="font-medium text-zinc-700">{event.event_type.replaceAll("_", " ")}</span><time>{new Date(event.created_at).toLocaleString()}</time></div>)}</div></details> : null}
       </Card>
 
@@ -93,6 +95,7 @@ export default async function ProjectDetail({ params }: { params: Promise<{ id: 
         changes={(changes ?? []) as ChangeRequest[]}
         invoices={(invoices ?? []) as Invoice[]}
       />
+      <ProjectMessages projectId={p.id} initial={messages ?? []} />
     </div>
   );
 }

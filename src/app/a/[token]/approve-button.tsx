@@ -33,7 +33,7 @@ export default function ApproveButton({ projectId, token }: { projectId: string;
             });
             const data = await res.json();
             if (res.ok) {
-              setDone(`Approved at ${new Date(data.approved_at).toLocaleString()} — frozen snapshot saved.`);
+              setDone(`Approved at ${new Date(data.approved_at).toLocaleString()} — your approval record was saved.`);
             } else {
               setError(data.error ?? "Approval failed — ask your freelancer for a fresh link.");
             }

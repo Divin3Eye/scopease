@@ -25,6 +25,6 @@ export async function POST(req: Request, { params }: { params: Promise<{ id: str
   const { error } = await sb.rpc("approve_verified_scope", { p_invitation_id: invite.id, p_actor: user.id, p_approved_at: now, p_snapshot_text: snapshotText });
   const response = rpcError(error); if (response) return response;
   await audit("approved", invite, user.id);
-  return NextResponse.json({ approved_at: now, message: "Scope approved and frozen in Scopease." });
+  return NextResponse.json({ approved_at: now, message: "Scope approved and saved in Scopease." });
  } catch (error) { return apiError(error); }
 }
