@@ -32,7 +32,8 @@ npm run dev                  # http://localhost:3000
 ## What's stubbed (Phase 2)
 - Razorpay payment link (`razorpay_link` column exists, invoice shows “not connected yet”)
 - Actual email sending on resend (returns pre-filled subject/body + WhatsApp link instead; wire Resend in Phase 2)
-- Snapshot PDFs (immutable database records now; PDF export remains a future feature)
+- Automated resend email is now supported when `RESEND_API_KEY` and `RESEND_FROM_EMAIL` are configured; copy/WhatsApp remains the safe fallback.
+- Snapshot PDFs (immutable database records now; use the invoice/project browser print flow to save a PDF until dedicated Storage-backed snapshot generation is added)
 
 ## Smoke test the loop
 1. `/login` → magic link → `/projects/new` → create → Generate approval link
