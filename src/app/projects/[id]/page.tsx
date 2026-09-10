@@ -16,30 +16,16 @@ export default async function ProjectDetail({ params }: { params: Promise<{ id: 
   } = await sb.auth.getUser();
   if (!user) redirect("/login");
 
-  const { data: project } = await sb.from("projects").select("*").eq("id", id).single();
+  const { data: project } = await sb.from("projects").select("id, owner_id, client_name, client_email, scope_text, base_price_usd, currency, revisions_included, revisions_used, status, scope_token, scope_token_expires_at, scope_approved_at, archived, created_at").eq("id", id).single();
   if (!project) return <Notice tone="error">Project not found.</Notice>;
   const p = project as Project;
-  const { data: changes } = await sb
-    .from("change_requests")
-    .select("*")
-    .eq("project_id", id)
-    .order("created_at");
-  const { data: invoices } = await sb
-    .from("invoices")
-    .select("*")
-    .eq("project_id", id)
-    .order("created_at", { ascending: false });
-  const { data: proofSnapshots } = await sb
-    .from("approval_snapshots")
-    .select("id, kind, amount_usd, approved_at, storage_path, change_request_id")
-    .eq("project_id", id)
-    .order("approved_at");
-  const { data: proofAudit } = await sb
-    .from("approval_audit_log")
-    .select("id, event_type, created_at, scope_version, change_order_version")
-    .eq("project_id", id)
-    .order("created_at", { ascending: false });
-  const { data: messages } = await sb.from("project_messages").select("id, author_role, author_name, body, created_at").eq("project_id", id).order("created_at");
+  const [{ data: changes }, { data: invoices }, { data: proofSnapshots }, { data: proofAudit }, { data: messages }] = await Promise.all([
+    sb.from("change_requests").select("id, project_id, title, description, extra_cost_usd, extra_days, status, decline_note, approval_token, approval_token_expires_at, decided_at, declined_at, initiated_by, created_at").eq("project_id", id).order("created_at"),
+    sb.from("invoices").select("id, project_id, number, subtotal_usd, tax_percent, total_usd, status, paid_at, paid_by, razorpay_link, created_at").eq("project_id", id).order("created_at", { ascending: false }),
+    sb.from("approval_snapshots").select("id, kind, amount_usd, approved_at, storage_path, change_request_id").eq("project_id", id).order("approved_at"),
+    sb.from("approval_audit_log").select("id, event_type, created_at, scope_version, change_order_version").eq("project_id", id).order("created_at", { ascending: false }),
+    sb.from("project_messages").select("id, author_role, author_name, body, created_at").eq("project_id", id).order("created_at"),
+  ]);
   const overRevisions = p.revisions_used > p.revisions_included;
 
   return (
