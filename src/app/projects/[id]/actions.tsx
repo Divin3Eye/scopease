@@ -26,7 +26,9 @@ export default function ProjectActions({
   });
   const [tax, setTax] = useState("0");
   const [origin, setOrigin] = useState("");
+  // Browser origin is intentionally read after hydration to avoid server/client markup drift.
   useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect
     setOrigin(window.location.origin);
   }, []);
 

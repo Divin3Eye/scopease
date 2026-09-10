@@ -3,6 +3,7 @@ import { Inter, Source_Serif_4 } from "next/font/google";
 import "./globals.css";
 import { isSupabaseConfigured, supabaseServer } from "@/lib/supabase";
 import { SignOutButton } from "@/components/auth-buttons";
+import Link from "next/link";
 
 const inter = Inter({
   subsets: ["latin"],
@@ -59,36 +60,36 @@ export default async function RootLayout({ children }: { children: React.ReactNo
         </a>
         {!userEmail && <div className="bg-carbon px-6 py-2.5 text-center text-[13px] font-medium text-white">
           <span className="mr-3">Keep scope clear. Keep every approved dollar.</span>
-          <a
+          <Link
             href="/login"
             className="inline-flex items-center gap-1 rounded-full border border-white/40 px-3.5 py-1 text-[13px] text-white transition hover:bg-white hover:text-carbon"
           >
             Claim lifetime <span aria-hidden>→</span>
-          </a>
+          </Link>
         </div>}
         <header className="sticky top-0 z-40 border-b border-obsidian-ink/15 bg-canvas/95 backdrop-blur">
           <div className="mx-auto flex h-16 w-full max-w-6xl items-center justify-between px-4">
-            <a href="/" className="flex items-center gap-2" aria-label="Scopease home">
+            <Link href="/" className="flex items-center gap-2" aria-label="Scopease home">
               <span aria-hidden className="h-2 w-2 rounded-full bg-obsidian-ink" />
               <span className="text-base font-bold tracking-tight text-obsidian-ink">
                 scopease
               </span>
-            </a>
+            </Link>
             <nav className="flex items-center gap-1 text-sm" aria-label="Primary">
               {userEmail ? (
                 <>
-                  <a
+                  <Link
                     href="/dashboard"
                     className="rounded-lg px-3 py-1.5 text-obsidian-ink transition hover:bg-black/5"
                   >
                     Dashboard
-                  </a>
-                  <a
+                  </Link>
+                  <Link
                     href="/projects/new"
                     className="hidden rounded-lg px-3 py-1.5 text-obsidian-ink transition hover:bg-black/5 sm:inline"
                   >
                     New project
-                  </a>
+                  </Link>
                   <span
                     className="hidden max-w-40 truncate px-2 text-xs text-fog md:inline"
                     title={userEmail}
@@ -99,12 +100,12 @@ export default async function RootLayout({ children }: { children: React.ReactNo
                 </>
               ) : (
                 <>
-                  <a
+                  <Link
                     href="/login"
                     className="ml-1 rounded-full border border-obsidian-ink bg-transparent px-[18px] py-2 text-[15px] font-medium text-obsidian-ink transition hover:bg-obsidian-ink hover:text-white"
                   >
                     Log in
-                  </a>
+                  </Link>
                 </>
               )}
             </nav>
@@ -129,22 +130,22 @@ export default async function RootLayout({ children }: { children: React.ReactNo
               <p className="text-sm font-bold text-obsidian-ink">Product</p>
               <ul className="mt-2.5 space-y-2.5 text-sm">
                 {userEmail && <li>
-                  <a className="text-fog transition hover:text-iris-pulse" href="/dashboard">
+                  <Link className="text-fog transition hover:text-iris-pulse" href="/dashboard">
                     Dashboard
-                  </a>
+                  </Link>
                 </li>}
                 {userEmail && <li>
-                  <a
+                  <Link
                     className="text-fog transition hover:text-iris-pulse"
                     href="/projects/new"
                   >
                     New project
-                  </a>
+                  </Link>
                 </li>}
                 {!userEmail && <li>
-                  <a className="text-fog transition hover:text-iris-pulse" href="/login">
+                  <Link className="text-fog transition hover:text-iris-pulse" href="/login">
                     Login
-                  </a>
+                  </Link>
                 </li>}
               </ul>
             </nav>
@@ -152,14 +153,14 @@ export default async function RootLayout({ children }: { children: React.ReactNo
               <p className="text-sm font-bold text-obsidian-ink">Company</p>
               <ul className="mt-2.5 space-y-2.5 text-sm">
                 <li>
-                  <a className="text-fog transition hover:text-iris-pulse" href="/">
+                  <Link className="text-fog transition hover:text-iris-pulse" href="/">
                     Home
-                  </a>
+                  </Link>
                 </li>
                 <li>
-                  <a className="text-fog transition hover:text-iris-pulse" href="/dashboard">
+                  <Link className="text-fog transition hover:text-iris-pulse" href="/dashboard">
                     Pricing
-                  </a>
+                  </Link>
                 </li>
               </ul>
             </nav>

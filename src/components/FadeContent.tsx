@@ -43,6 +43,7 @@ const FadeContent: React.FC<FadeContentProps> = ({
 }) => {
   const ref = useRef<HTMLDivElement>(null);
 
+  // React Bits owns this one-time animation setup; props are intentionally captured on mount.
   useEffect(() => {
     const el = ref.current;
     if (!el) return;
@@ -100,6 +101,7 @@ const FadeContent: React.FC<FadeContentProps> = ({
       tl.kill();
       gsap.killTweensOf(el);
     };
+  // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   return (

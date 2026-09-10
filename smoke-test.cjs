@@ -1,5 +1,7 @@
 // Phase 1 smoke loop against production. Reads env from .env.local. No secrets hardcoded.
+// eslint-disable-next-line @typescript-eslint/no-require-imports
 const fs = require("fs");
+// eslint-disable-next-line @typescript-eslint/no-require-imports
 const { createClient } = require("@supabase/supabase-js");
 const ENV = Object.fromEntries(
   fs.readFileSync("D:/Projects/Scopease/.env.local", "utf8").split("\n")

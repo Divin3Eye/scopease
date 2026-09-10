@@ -1,7 +1,9 @@
 // Disposable database integration test. Run only against a dedicated Supabase test project.
 // Required: TEST_SUPABASE_URL, TEST_SUPABASE_ANON_KEY, TEST_SUPABASE_SERVICE_ROLE_KEY,
 // and TEST_SUPABASE_CONFIRM=run-disposable-test.
+// eslint-disable-next-line @typescript-eslint/no-require-imports
 const { createClient } = require("@supabase/supabase-js");
+// eslint-disable-next-line @typescript-eslint/no-require-imports
 const { randomUUID } = require("crypto");
 
 const { TEST_SUPABASE_URL: url, TEST_SUPABASE_ANON_KEY: anon, TEST_SUPABASE_SERVICE_ROLE_KEY: service, TEST_SUPABASE_CONFIRM: confirm } = process.env;

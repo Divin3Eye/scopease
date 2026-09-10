@@ -13,7 +13,7 @@ import {
   MailCheck,
   Receipt,
 } from "lucide-react";
-import { Button, Card, Input, Notice } from "@/components/ui";
+import { Button, Input, Notice } from "@/components/ui";
 import { createBrowser, createLinkClient } from "@/lib/supabase-browser";
 
 const configured = Boolean(
