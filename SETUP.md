@@ -3,7 +3,7 @@
 ## What was built (Phase 1)
 Next.js 16 + Tailwind v4 + Supabase scaffold with the full freelancer→client→invoice loop:
 - Project creation: client name+email, scope text, **USD-only**, revisions counter (default 2, over-limit banner auto-suggests a change order)
-- Client approval link: signed JWT, no login, timestamp + frozen snapshot row, “quoted separately” notice, 14-day expiry, regenerate/resend + WhatsApp share
+- Client approval link: verified client account, timestamp + saved approval record, “quoted separately” notice, short-lived invitation, regenerate/resend + WhatsApp share
 - Change requests: log → quote USD+days → shareable link with OG preview (title + price + days) → Approve (billable + snapshot) / Decline-with-note → Draft Quote → re-quote loop
 - Invoices: one-click from scope + approved changes, auto-numbering INV-001…, GST/tax % field, web view + print/PDF, Mark as Paid (logs who+when), Razorpay STUBBED
 - Dashboard: 5 statuses (Draft / Awaiting Approval / Active / Ready to Invoice / Completed), change-request states, Free-tier 1-active-project guard (UI + DB trigger)
@@ -31,8 +31,7 @@ npm run dev                  # http://localhost:3000
 
 ## What's stubbed (Phase 2)
 - Razorpay payment link (`razorpay_link` column exists, invoice shows “not connected yet”)
-- Actual email sending on resend (returns pre-filled subject/body + WhatsApp link instead; wire Resend in Phase 2)
-- Automated resend email is now supported when `RESEND_API_KEY` and `RESEND_FROM_EMAIL` are configured; copy/WhatsApp remains the safe fallback.
+- Automated approval, change-order, and nudge email is supported when `RESEND_API_KEY` and `RESEND_FROM_EMAIL` are configured; copy/WhatsApp remains the safe fallback.
 - Snapshot PDFs (immutable database records now; use the invoice/project browser print flow to save a PDF until dedicated Storage-backed snapshot generation is added)
 
 ## Smoke test the loop
@@ -52,3 +51,4 @@ TEST_SUPABASE_URL=... TEST_SUPABASE_ANON_KEY=... TEST_SUPABASE_SERVICE_ROLE_KEY=
 The test creates and deletes two disposable Auth users. It verifies approval expiry/replay protection, approved-change immutability, client-originated requests, immutable invoice lines, duplicate-invoice prevention, RLS ownership isolation, and payment completion.
 
 GitHub Actions runs this test only on `main` pushes and manually dispatched workflows, using the protected `supabase-test` environment. Configure its `TEST_SUPABASE_URL`, `TEST_SUPABASE_ANON_KEY`, `TEST_SUPABASE_SERVICE_ROLE_KEY`, and `TEST_SUPABASE_CONFIRM` secrets for a dedicated test project. Pull requests run typechecking and builds without database secrets.
+Run `npm run launch:check` with the deployment environment loaded to validate required configuration without printing secret values.

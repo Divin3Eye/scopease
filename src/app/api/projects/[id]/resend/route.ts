@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { supabaseServer } from "@/lib/supabase";
 import { audit, newInviteToken } from "@/lib/approval-security";
+import { sendEmail } from "@/lib/email";
 
 // POST /api/projects/[id]/resend — rotate token (fresh 14 days) = one-click nudge
 // Phase 1: returns fresh link + pre-filled WhatsApp/email text. Phase 2: Resend email via API.
@@ -25,15 +26,7 @@ export async function POST(_req: Request, { params }: { params: Promise<{ id: st
   const url = `${process.env.NEXT_PUBLIC_APP_URL}/a/${token}`;
   const emailSubject = `Please approve your project scope — ${p.client_name}`;
   const emailBody = `Hi ${p.client_name},\n\nI’ve sent your project scope for review: ${url}\n\nPlease sign in or create your client account, verify your email, and then approve the scope. Anything after approval will be quoted separately.\n\nThanks!`;
-  let emailSent = false;
-  if (process.env.RESEND_API_KEY && process.env.RESEND_FROM_EMAIL) {
-    const emailResponse = await fetch("https://api.resend.com/emails", {
-      method: "POST",
-      headers: { Authorization: `Bearer ${process.env.RESEND_API_KEY}`, "Content-Type": "application/json" },
-      body: JSON.stringify({ from: process.env.RESEND_FROM_EMAIL, to: [p.client_email], subject: emailSubject, text: emailBody }),
-    });
-    emailSent = emailResponse.ok;
-  }
+  const { sent: emailSent } = await sendEmail({ to: p.client_email, subject: emailSubject, text: emailBody });
   return NextResponse.json({
     message: emailSent ? "Nudge emailed — the client must sign in and verify their email before acting." : "Nudge ready — send the prepared message below. Set RESEND_API_KEY and RESEND_FROM_EMAIL to send automatically.",
     url,

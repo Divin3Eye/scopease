@@ -3,6 +3,7 @@ import { apiError, rpcError } from "@/lib/api";
 import { supabaseServer } from "@/lib/supabase";
 import { changeLink, signToken } from "@/lib/tokens";
 import { jsonBody, money, nonNegativeInteger, optionalText, requiredText } from "@/lib/validation";
+import { sendEmail } from "@/lib/email";
 
 // POST /api/changes/[id]/requote { extra_cost_usd?, extra_days?, title?, description? }
 // Declined/Draft → fresh quote + fresh 14-day link
@@ -13,7 +14,7 @@ export async function POST(req: Request, { params }: { params: Promise<{ id: str
   const { data: { user } } = await sb.auth.getUser();
   if (!user) return NextResponse.json({ error: "Login required" }, { status: 401 });
   const b = await jsonBody(req);
-  const { data: existing } = await sb.from("change_requests").select("title, description, extra_cost_usd, extra_days").eq("id", id).single();
+  const { data: existing } = await sb.from("change_requests").select("title, description, extra_cost_usd, extra_days, project_id").eq("id", id).single();
   if (!existing) return NextResponse.json({ error: "Change request not found." }, { status: 404 });
   const title = b.title === undefined ? existing.title : requiredText(b.title, "Change title", 300);
   const description = b.description === undefined ? existing.description : optionalText(b.description, "Description", 10000) ?? "";
@@ -22,6 +23,8 @@ export async function POST(req: Request, { params }: { params: Promise<{ id: str
   const { token, expiresAt } = signToken({ kind: "change", changeId: id });
   const { error } = await sb.rpc("requote_change", { p_change_id: id, p_title: title, p_description: description, p_cost: cost, p_days: days, p_token: token, p_expires_at: expiresAt.toISOString() });
   const response = rpcError(error); if (response) return response;
+  const { data: project } = await sb.from("projects").select("client_email, client_name").eq("id", existing.project_id).single();
+  if (project) await sendEmail({ to: project.client_email, subject: `Updated change order ready for review — ${title}`, text: `Hi ${project.client_name},\n\nThe updated change order is ready: ${changeLink(token)}\n\nSign in or create your client account, verify your email, and approve or decline it.` });
   return NextResponse.json({ message: "Re-quoted — new link valid 14 days.", url: changeLink(token) });
  } catch (error) { return apiError(error); }
 }

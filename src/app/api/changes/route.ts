@@ -3,6 +3,7 @@ import { apiError, rpcError } from "@/lib/api";
 import { supabaseServer } from "@/lib/supabase";
 import { changeLink, signToken } from "@/lib/tokens";
 import { jsonBody, money, nonNegativeInteger, optionalText, requiredText } from "@/lib/validation";
+import { sendEmail } from "@/lib/email";
 
 // POST /api/changes — log change request → quote USD+days → shareable link; project → Ready to Invoice only via invoice gen
 export async function POST(req: Request) {
@@ -19,6 +20,8 @@ export async function POST(req: Request) {
   const { data, error } = await sb.rpc("create_change_quote", { p_change_id: changeId, p_project_id: b.project_id, p_title: title, p_description: description, p_cost: cost, p_days: days, p_token: token, p_expires_at: expiresAt.toISOString() });
   const response = rpcError(error); if (response) return response;
   if (data !== changeId) return NextResponse.json({ error: "Could not create the change order." }, { status: 400 });
+  const { data: project } = await sb.from("projects").select("client_email, client_name").eq("id", b.project_id).single();
+  if (project) await sendEmail({ to: project.client_email, subject: `Change order ready for review — ${title}`, text: `Hi ${project.client_name},\n\nA change order is ready for review: ${changeLink(token)}\n\nSign in or create your client account, verify your email, and approve or decline it.` });
   return NextResponse.json({
     message: "Change order ready — share the link (WhatsApp button on project page).",
     url: changeLink(token),

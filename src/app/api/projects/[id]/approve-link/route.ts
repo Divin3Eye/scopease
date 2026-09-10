@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { supabaseServer } from "@/lib/supabase";
 import { audit, newInviteToken } from "@/lib/approval-security";
+import { sendEmail } from "@/lib/email";
 
 // POST /api/projects/[id]/approve-link — (re)generate 14-day signed approval link
 export async function POST(_req: Request, { params }: { params: Promise<{ id: string }> }) {
@@ -22,6 +23,7 @@ export async function POST(_req: Request, { params }: { params: Promise<{ id: st
   const update = await sb.from("projects").update({ status: "Awaiting Approval" }).eq("id", id).eq("owner_id", user.id);
   if (update.error) return NextResponse.json({ error: update.error.message }, { status: 400 });
   await audit("invite_created", invite, user.id);
+  await sendEmail({ to: project.client_email, subject: "Please review your project scope", text: `Please review your project scope: ${process.env.NEXT_PUBLIC_APP_URL}/a/${token}\n\nSign in or create your client account, verify your email, and approve the scope.` });
   return NextResponse.json({
     message: "Approval invitation ready — the client must sign in and verify their email.",
     url: `${process.env.NEXT_PUBLIC_APP_URL}/a/${token}`,
