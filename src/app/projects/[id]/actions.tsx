@@ -141,7 +141,7 @@ export default function ProjectActions({
             className="rounded-xl border border-zinc-200 px-3 py-1.5 text-sm text-zinc-700 transition hover:bg-zinc-50 disabled:opacity-60"
             onClick={() => call("archive", `/api/projects/${p.id}/archive`, { method: "POST" })}
           >
-            {busy === "archive" ? "Archiving…" : "Archive (frees Free-tier slot)"}
+            {busy === "archive" ? "Archiving…" : "Archive (frees Starter slot)"}
           </button>
         </div>
       </Card>

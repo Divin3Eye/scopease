@@ -174,7 +174,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
           <div className="border-t border-obsidian-ink/10">
             <div className="mx-auto flex w-full max-w-6xl flex-col gap-1 px-4 py-4 text-xs text-fog sm:flex-row sm:items-center sm:justify-between">
               <p>© {new Date().getFullYear()} Scopease — scope locked, money kept.</p>
-              <p>Free tier: 1 active project · USD-only in Phase 1</p>
+              <p>Starter: 1 active project · USD-only in Phase 1</p>
             </div>
           </div>
         </footer>

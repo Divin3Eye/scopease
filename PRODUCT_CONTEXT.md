@@ -23,6 +23,11 @@ Use human language such as “saved approval record” and “proof packet” in
 
 ## Priorities
 
+## Plans
+
+- Starter is free and limited to one active project.
+- Pro supports unlimited projects, change orders, proof packets, messaging, reminders, and future online payments. Billing is not implemented yet.
+
 1. Ship the anti-ghosting trust layer without implying payment protection guarantees.
 2. Keep route-level integration coverage around invitation entitlement and payment/proof access.
 3. Continue service-layer cleanup only where tests protect behavior.

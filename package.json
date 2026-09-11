@@ -9,6 +9,7 @@
     "lint": "eslint",
     "launch:check": "node scripts/launch-check.cjs",
     "test:integration": "node scripts/integration-supabase.cjs"
+    ,"admin:set-plan": "node scripts/set-plan.cjs"
   },
   "dependencies": {
     "@base-ui/react": "^1.8.0",

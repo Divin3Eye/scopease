@@ -5,6 +5,8 @@ export const STATUSES = [
   "Ready to Invoice",
   "Completed",
 ] as const;
+export const PLAN_LABELS = { free: "Starter", pro: "Pro" } as const;
+export type Plan = keyof typeof PLAN_LABELS;
 export type ProjectStatus = (typeof STATUSES)[number];
 
 export const CHANGE_STATUSES = [

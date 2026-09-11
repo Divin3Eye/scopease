@@ -20,7 +20,7 @@ export async function POST(req: Request) {
   const { data: existing } = await sb.from("projects").select("id").eq("owner_id", user.id).eq("archived", false);
   const { data: profile } = await sb.from("profiles").select("plan").eq("id", user.id).single();
   if (profile?.plan === "free" && (existing?.length ?? 0) >= 1)
-    return NextResponse.json({ error: "Free tier: 1 active project. Archive your current project first." }, { status: 402 });
+    return NextResponse.json({ error: "Starter plan: 1 active project. Archive your current project first." }, { status: 402 });
 
   const { data, error } = await sb.from("projects").insert({
     owner_id: user.id,
