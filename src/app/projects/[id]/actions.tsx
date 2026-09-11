@@ -309,20 +309,29 @@ export default function ProjectActions({
                 <StatusPill status={inv.status} />
               </a>
               {inv.status === "Unpaid" && (
-                <button
-                  disabled={busy === `pay-${inv.id}`}
-                  className="rounded-lg border border-zinc-200 px-2.5 py-1 text-xs font-medium text-zinc-700 hover:bg-zinc-50 disabled:opacity-60"
-                  onClick={() => {
+                <div className="flex gap-2">
+                  <button
+                    disabled={busy === `remind-${inv.id}`}
+                    className="rounded-lg border border-zinc-200 px-2.5 py-1 text-xs font-medium text-zinc-700 hover:bg-zinc-50 disabled:opacity-60"
+                    onClick={() => call(`remind-${inv.id}`, `/api/invoices/${inv.id}/remind`, { method: "POST" })}
+                  >
+                    {busy === `remind-${inv.id}` ? "Sending…" : "Remind client"}
+                  </button>
+                  <button
+                    disabled={busy === `pay-${inv.id}`}
+                    className="rounded-lg border border-zinc-200 px-2.5 py-1 text-xs font-medium text-zinc-700 hover:bg-zinc-50 disabled:opacity-60"
+                    onClick={() => {
                     const by = prompt("Logged as paid by (name)?", "me") ?? "me";
                     call(`pay-${inv.id}`, `/api/invoices/${inv.id}/pay`, {
                       method: "POST",
                       headers: { "Content-Type": "application/json" },
                       body: JSON.stringify({ paid_by: by }),
                     });
-                  }}
-                >
-                  {busy === `pay-${inv.id}` ? "Saving…" : "Mark as Paid"}
-                </button>
+                    }}
+                  >
+                    {busy === `pay-${inv.id}` ? "Saving…" : "Mark as Paid"}
+                  </button>
+                </div>
               )}
             </div>
           ))}
@@ -330,6 +339,10 @@ export default function ProjectActions({
         <p className="mt-3 text-xs text-zinc-500">
           Razorpay payment link: stubbed in Phase 1 (shows placeholder on invoice).
         </p>
+        <a href={`/projects/${p.id}/proof`} className="mt-3 inline-flex text-sm font-medium text-iris-pulse hover:underline">
+          View / print proof packet →
+        </a>
+        <p className="mt-2 text-xs text-zinc-500">Scopease records agreements and payment status; it does not guarantee payment or replace a contract or escrow.</p>
       </Card>
     </div>
   );

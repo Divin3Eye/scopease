@@ -1,5 +1,9 @@
 type EmailInput = { to: string; subject: string; text: string };
 
+export function invoiceReminderCopy(appUrl: string, invoiceNumber: string, total: number) {
+  return `A gentle payment reminder for invoice ${invoiceNumber} (${total.toFixed(2)} USD).\n\nYou can review the invoice here: ${appUrl}\n\nThank you.`;
+}
+
 export async function sendEmail(input: EmailInput) {
   const apiKey = process.env.RESEND_API_KEY;
   const from = process.env.RESEND_FROM_EMAIL;

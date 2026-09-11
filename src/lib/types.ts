@@ -30,6 +30,11 @@ export type Project = {
   scope_approved_at: string | null;
   archived: boolean;
   created_at: string;
+  deposit_amount_usd?: number | null;
+  deposit_due_at?: string | null;
+  deposit_paid_at?: string | null;
+  final_payment_due_at?: string | null;
+  payment_plan_label?: string | null;
 };
 
 // Keep the shared project projection in one place so pages cannot silently
