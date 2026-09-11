@@ -20,15 +20,22 @@ function CallbackInner() {
       const next = params.get("next") ?? "/dashboard";
       const fail = (msg: string) => {
         setError(msg);
-        setTimeout(() => router.replace(`/login?error=${encodeURIComponent(msg)}`), 1200);
+        setTimeout(() => router.replace(`/login?error=${encodeURIComponent(msg)}&next=${encodeURIComponent(next)}`), 1200);
       };
 
       try {
-        // 1) Implicit flow (#access_token=...): the browser client picks the
-        // session up from the URL hash automatically on creation.
+        // 1) Implicit flow (#access_token=...): set the session explicitly so
+        // the cookie-backed SSR client can read it on the next server render.
         if (typeof window !== "undefined" && window.location.hash.includes("access_token")) {
-          const { data, error: err } = await supabase.auth.getSession();
-          if (err || !data.session) return fail(err?.message ?? "callback_failed");
+          const hashParams = new URLSearchParams(window.location.hash.slice(1));
+          const accessToken = hashParams.get("access_token");
+          const refreshToken = hashParams.get("refresh_token");
+          if (!accessToken || !refreshToken) return fail("callback_failed");
+          const { data, error: err } = await supabase.auth.setSession({
+            access_token: accessToken,
+            refresh_token: refreshToken,
+          });
+          if (err || !data.user) return fail(err?.message ?? "callback_failed");
         } else if (params.get("code")) {
           // 2) PKCE flow (?code=...): needs the verifier stored in THIS
           // browser when the link was requested.
