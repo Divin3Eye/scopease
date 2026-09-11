@@ -40,7 +40,7 @@ export type Project = {
 // Keep the shared project projection in one place so pages cannot silently
 // drift apart as the project model grows.
 export const PROJECT_SELECT =
-  "id, owner_id, client_name, client_email, scope_text, base_price_usd, currency, revisions_included, revisions_used, status, scope_token, scope_token_expires_at, scope_approved_at, archived, created_at";
+  "id, owner_id, client_name, client_email, scope_text, base_price_usd, currency, revisions_included, revisions_used, status, scope_token, scope_token_expires_at, scope_approved_at, archived, created_at, deposit_amount_usd, deposit_due_at, deposit_paid_at, final_payment_due_at, payment_plan_label";
 
 export type ChangeRequest = {
   id: string;

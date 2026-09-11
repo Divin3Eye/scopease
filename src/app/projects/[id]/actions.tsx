@@ -26,6 +26,13 @@ export default function ProjectActions({
   });
   const [tax, setTax] = useState("0");
   const [origin, setOrigin] = useState("");
+  const [paymentPlan, setPaymentPlan] = useState({
+    label: p.payment_plan_label ?? "",
+    deposit: p.deposit_amount_usd == null ? "" : String(p.deposit_amount_usd),
+    depositDue: p.deposit_due_at?.slice(0, 10) ?? "",
+    finalDue: p.final_payment_due_at?.slice(0, 10) ?? "",
+    depositPaid: Boolean(p.deposit_paid_at),
+  });
   // Browser origin is intentionally read after hydration to avoid server/client markup drift.
   useEffect(() => {
     // eslint-disable-next-line react-hooks/set-state-in-effect
@@ -58,6 +65,20 @@ export default function ProjectActions({
           {msg}
         </Notice>
       )}
+
+      <Card>
+        <h2 className="font-semibold text-zinc-950">Payment readiness</h2>
+        <p className="mt-1 text-sm text-zinc-500">Track agreed payment timing and pause work until payment is received. This is a record, not payment processing.</p>
+        <form className="mt-3 grid gap-3 sm:grid-cols-2" onSubmit={(e) => { e.preventDefault(); call("payment-plan", `/api/projects/${p.id}/payment-plan`, { method: "PATCH", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ payment_plan_label: paymentPlan.label, deposit_amount_usd: paymentPlan.deposit, deposit_due_at: paymentPlan.depositDue, final_payment_due_at: paymentPlan.finalDue, deposit_paid: paymentPlan.depositPaid }) }); }}>
+          <input aria-label="Payment plan label" placeholder="Payment plan label (optional)" value={paymentPlan.label} onChange={(e) => setPaymentPlan({ ...paymentPlan, label: e.target.value })} className="rounded-xl border border-zinc-200 px-3 py-2 text-sm" />
+          <input aria-label="Deposit amount USD" type="number" min="0" step="0.01" placeholder="Deposit amount (USD)" value={paymentPlan.deposit} onChange={(e) => setPaymentPlan({ ...paymentPlan, deposit: e.target.value })} className="rounded-xl border border-zinc-200 px-3 py-2 text-sm" />
+          <label className="text-xs text-zinc-500">Deposit due<input aria-label="Deposit due date" type="date" value={paymentPlan.depositDue} onChange={(e) => setPaymentPlan({ ...paymentPlan, depositDue: e.target.value })} className="mt-1 block w-full rounded-xl border border-zinc-200 px-3 py-2 text-sm text-zinc-800" /></label>
+          <label className="text-xs text-zinc-500">Final payment due<input aria-label="Final payment due date" type="date" value={paymentPlan.finalDue} onChange={(e) => setPaymentPlan({ ...paymentPlan, finalDue: e.target.value })} className="mt-1 block w-full rounded-xl border border-zinc-200 px-3 py-2 text-sm text-zinc-800" /></label>
+          <label className="flex items-center gap-2 text-sm text-zinc-700 sm:col-span-2"><input type="checkbox" checked={paymentPlan.depositPaid} onChange={(e) => setPaymentPlan({ ...paymentPlan, depositPaid: e.target.checked })} /> Deposit received</label>
+          <button disabled={busy === "payment-plan"} className="rounded-xl bg-zinc-950 px-4 py-2 text-sm font-semibold text-white disabled:opacity-60 sm:col-span-2">{busy === "payment-plan" ? "Saving…" : "Save payment plan"}</button>
+        </form>
+        <p className="mt-3 text-sm text-zinc-600">Deposit status: {p.deposit_paid_at ? `paid ${new Date(p.deposit_paid_at).toLocaleDateString()}` : p.deposit_amount_usd ? "unpaid" : "not specified"} · Final payment: {invoices.some((invoice) => invoice.status === "Paid") ? "recorded paid" : "due / unpaid"}</p>
+      </Card>
 
       {/* Approval link */}
       <Card>
