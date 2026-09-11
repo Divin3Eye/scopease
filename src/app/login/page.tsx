@@ -44,7 +44,9 @@ function LoginInner() {
   );
 
   const [mode, setMode] = useState<Mode>("magic");
-  const [email, setEmail] = useState("");
+  const nextPath = params.get("next") ?? "/dashboard";
+  const isApprovalFlow = params.get("context") === "approval" || nextPath.startsWith("/a/");
+  const [email, setEmail] = useState(params.get("email") ?? "");
   const [password, setPassword] = useState("");
   const [loading, setLoading] = useState<"none" | "magic" | "password" | "google">("none");
   const [sent, setSent] = useState(false);
@@ -54,9 +56,9 @@ function LoginInner() {
   useEffect(() => {
     if (!configured) return;
     supabase.auth.getSession().then(({ data }) => {
-      if (data.session) router.replace("/dashboard");
+      if (data.session) router.replace(nextPath);
     });
-  }, [router, supabase]);
+  }, [nextPath, router, supabase]);
 
   const rawError = params.get("error") ?? "";
   const friendlyError = (() => {
@@ -82,7 +84,7 @@ function LoginInner() {
       </div>
     );
 
-  const callbackUrl = () => `${location.origin}/auth/callback?next=${encodeURIComponent(params.get("next") ?? "/dashboard")}`;
+  const callbackUrl = () => `${location.origin}/auth/callback?next=${encodeURIComponent(nextPath)}`;
 
   async function sendMagicLink(e: React.FormEvent) {
     e.preventDefault();
@@ -109,7 +111,7 @@ function LoginInner() {
     });
     setLoading("none");
     if (err) setError(err.message);
-    else router.push(params.get("next") ?? "/dashboard");
+    else router.push(nextPath);
   }
 
   async function signUp(e: React.FormEvent) {
@@ -135,7 +137,7 @@ function LoginInner() {
         access_token: data.session.access_token,
         refresh_token: data.session.refresh_token,
       });
-      router.push(params.get("next") ?? "/dashboard");
+      router.push(nextPath);
     }
   }
 
@@ -162,7 +164,7 @@ function LoginInner() {
           Welcome back
         </h1>
         <p className="mt-1 text-sm text-fog">
-          Log in to lock scopes, approve change orders, and invoice.
+          {isApprovalFlow ? "Use the invited email so you can review and approve the proposal." : "Log in to lock scopes, approve change orders, and invoice."}
         </p>
 
         {/* Mode tabs */}
@@ -219,7 +221,7 @@ function LoginInner() {
               label="Email address"
               type="email"
               autoComplete="email"
-              placeholder="you@studio.com"
+              placeholder={isApprovalFlow ? "invited@email.com" : "you@studio.com"}
               value={email}
               onChange={(e) => setEmail(e.target.value)}
               required
@@ -234,7 +236,7 @@ function LoginInner() {
               {loading !== "magic" && <ArrowRight className="h-4 w-4" />}
             </Button>
             <p className="text-xs text-fog">
-              No password needed — we email you a one-click sign-in link.
+              {isApprovalFlow ? "No password needed — we email a secure sign-in link, then bring you back to the proposal." : "No password needed — we email you a one-click sign-in link."}
             </p>
           </form>
         ) : (
@@ -247,7 +249,7 @@ function LoginInner() {
               label="Email address"
               type="email"
               autoComplete="email"
-              placeholder="you@studio.com"
+              placeholder={isApprovalFlow ? "invited@email.com" : "you@studio.com"}
               value={email}
               onChange={(e) => setEmail(e.target.value)}
               required
@@ -322,7 +324,7 @@ function LoginInner() {
               Continue with Google
             </Button>
             <p className="mt-4 text-center text-xs text-fog">
-              Clients never log in — they use signed approval links.
+              {isApprovalFlow ? "You will return to the proposal after sign-in." : "Freelancers manage work here; clients use secure approval links."}
             </p>
           </>
         )}
@@ -332,28 +334,28 @@ function LoginInner() {
       <aside className="hidden flex-col justify-between gap-6 bg-carbon p-8 text-white md:flex">
         <div>
           <p className="text-xs font-bold uppercase tracking-widest text-fog">
-            Why freelancers log in
+            {isApprovalFlow ? "Client approval steps" : "Why freelancers log in"}
           </p>
           <ul className="mt-4 space-y-4 text-sm">
             <li className="flex gap-3">
               <Link2 className="mt-0.5 h-4 w-4 shrink-0 text-white" strokeWidth={1.5} />
               <span className="text-fog">
-                <strong className="font-medium text-white">Lock scope</strong> with one-click
-                client approval links — no client login needed.
+                <strong className="font-medium text-white">{isApprovalFlow ? "Use the invited email" : "Lock scope"}</strong>{" "}
+                {isApprovalFlow ? "so the approval record is tied to the right client." : "with one-click client approval links."}
               </span>
             </li>
             <li className="flex gap-3">
               <FileCheck2 className="mt-0.5 h-4 w-4 shrink-0 text-white" strokeWidth={1.5} />
               <span className="text-fog">
-                <strong className="font-medium text-white">Price every extra</strong> as a change
-                order with +$ and +days impact.
+                <strong className="font-medium text-white">{isApprovalFlow ? "Review the proposal" : "Price every extra"}</strong>{" "}
+                {isApprovalFlow ? "and approve only when the scope, price, and revisions are clear." : "as a change order with price and timeline impact."}
               </span>
             </li>
             <li className="flex gap-3">
               <Receipt className="mt-0.5 h-4 w-4 shrink-0 text-white" strokeWidth={1.5} />
               <span className="text-fog">
-                <strong className="font-medium text-white">Invoice approved work only</strong> —
-                auto-numbered, tax-aware, print to PDF.
+                <strong className="font-medium text-white">{isApprovalFlow ? "Keep a clear record" : "Invoice approved work only"}</strong>{" "}
+                {isApprovalFlow ? "for both sides before work moves forward." : "with auto-numbered, tax-aware invoices."}
               </span>
             </li>
           </ul>
