@@ -4,7 +4,7 @@
 // eslint-disable-next-line @typescript-eslint/no-require-imports
 const { createClient } = require("@supabase/supabase-js");
 // eslint-disable-next-line @typescript-eslint/no-require-imports
-const { randomUUID } = require("crypto");
+const { createHash, randomUUID } = require("crypto");
 
 const { TEST_SUPABASE_URL: url, TEST_SUPABASE_ANON_KEY: anon, TEST_SUPABASE_SERVICE_ROLE_KEY: service, TEST_SUPABASE_CONFIRM: confirm } = process.env;
 if (!url || !anon || !service || confirm !== "run-disposable-test") {
@@ -20,6 +20,7 @@ async function required(result, label) { if (result.error) fail(`${label}: ${res
 async function expectsError(result, code, label) {
   if (!result.error || !result.error.message.includes(code)) fail(`${label}: expected ${code}, got ${result.error?.message ?? "success"}`);
 }
+const tokenHash = (token) => createHash("sha256").update(token).digest("hex");
 
 (async () => {
   try {
@@ -35,6 +36,27 @@ async function expectsError(result, code, label) {
     await required(await owner.from("profiles").upsert({ id: ownerAuth.user.id, email }), "owner profile");
     await required(await other.from("profiles").upsert({ id: otherAuth.user.id, email: otherEmail }), "other profile");
     const project = await required(await owner.from("projects").insert({ owner_id: ownerAuth.user.id, client_name: "Integration client", client_email: "client@example.test", scope_text: "Integration scope", base_price_usd: 1000, revisions_included: 2 }).select().single(), "project");
+
+    // Verified approval invariants: the bearer token identifies an invitation,
+    // but the database still requires an authenticated, matching actor.
+    const mismatchToken = `verified-mismatch-${randomUUID()}`;
+    const expiredToken = `verified-expired-${randomUUID()}`;
+    const revokedToken = `verified-revoked-${randomUUID()}`;
+    const invitationRows = [
+      { project_id: project.id, intended_email: "client@example.test", token_hash: tokenHash(mismatchToken), scope_version: "scope-v1", expires_at: new Date(Date.now() + 86400000).toISOString() },
+      { project_id: project.id, intended_email: "client@example.test", token_hash: tokenHash(expiredToken), scope_version: "scope-v1", expires_at: new Date(Date.now() - 1000).toISOString() },
+      { project_id: project.id, intended_email: "client@example.test", token_hash: tokenHash(revokedToken), scope_version: "scope-v1", expires_at: new Date(Date.now() + 86400000).toISOString(), revoked_at: new Date().toISOString() },
+    ];
+    const invitations = await required(await admin.from("approval_invitations").insert(invitationRows).select("id, token_hash"), "verified invitations");
+    const anonymous = createClient(url, anon, { auth: { persistSession: false } });
+    await expectsError(await anonymous.rpc("approve_verified_scope", { p_invitation_id: invitations[0].id, p_actor: otherAuth.user.id, p_approved_at: new Date().toISOString(), p_snapshot_text: "anonymous" }), "permission", "anonymous verified approval");
+    await expectsError(await admin.rpc("approve_verified_scope", { p_invitation_id: invitations[0].id, p_actor: otherAuth.user.id, p_approved_at: new Date().toISOString(), p_snapshot_text: "mismatch" }), "INVITATION_MISMATCH", "mismatched verified invitation");
+    await expectsError(await admin.rpc("approve_verified_scope", { p_invitation_id: invitations[1].id, p_actor: ownerAuth.user.id, p_approved_at: new Date().toISOString(), p_snapshot_text: "expired" }), "INVITATION_INVALID", "expired verified invitation");
+    await expectsError(await admin.rpc("approve_verified_scope", { p_invitation_id: invitations[2].id, p_actor: ownerAuth.user.id, p_approved_at: new Date().toISOString(), p_snapshot_text: "revoked" }), "INVITATION_INVALID", "revoked verified invitation");
+    const hiddenInvitations = await required(await other.from("approval_invitations").select("id").eq("id", invitations[0].id), "cross-client invitation RLS read");
+    if (hiddenInvitations.length) fail("RLS exposed another client's approval invitation.");
+    const audit = await required(await admin.from("approval_audit_log").insert({ invitation_id: invitations[0].id, project_id: project.id, actor_user_id: ownerAuth.user.id, event_type: "invite_created", scope_version: "scope-v1" }).select("id").single(), "audit record");
+    await expectsError(await admin.from("approval_audit_log").update({ details: { tampered: true } }).eq("id", audit.id), "APPROVAL_AUDIT_IMMUTABLE", "immutable approval audit");
 
     const scopeToken = `scope-${randomUUID()}`;
     await required(await owner.from("projects").update({ scope_token: scopeToken, scope_token_expires_at: new Date(Date.now() - 1000).toISOString(), status: "Awaiting Approval" }).eq("id", project.id), "set expired scope token");
