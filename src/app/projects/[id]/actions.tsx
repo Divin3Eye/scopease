@@ -18,6 +18,7 @@ export default function ProjectActions({
   const [msg, setMsg] = useState("");
   const [msgTone, setMsgTone] = useState<"neutral" | "success" | "error">("neutral");
   const [busy, setBusy] = useState<string | null>(null);
+  const [generatedApprovalUrl, setGeneratedApprovalUrl] = useState("");
   const [change, setChange] = useState({
     title: "",
     description: "",
@@ -46,13 +47,16 @@ export default function ProjectActions({
       const data = await res.json().catch(() => ({}));
       setMsg(data.message ?? data.error ?? (res.ok ? "Done" : "Failed"));
       setMsgTone(res.ok ? "success" : "error");
+      if (res.ok && (key === "approve-link" || key === "resend") && typeof data.url === "string") {
+        setGeneratedApprovalUrl(data.url);
+      }
       if (res.ok) router.refresh();
     } finally {
       setBusy(null);
     }
   };
 
-  const approvalUrl = p.scope_token && origin ? `${origin}/a/${p.scope_token}` : null;
+  const approvalUrl = generatedApprovalUrl || (p.scope_token && origin ? `${origin}/a/${p.scope_token}` : null);
   const changeUrl = (token: string | null) => (token && origin ? `${origin}/c/${token}` : null);
 
   const spin = (key: string) =>
