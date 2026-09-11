@@ -93,7 +93,7 @@ export default function ProjectActions({
         <div className="mt-3 flex flex-wrap gap-2">
           <button
             disabled={busy !== null}
-            className="inline-flex items-center gap-2 rounded-xl bg-zinc-950 px-3.5 py-2 text-sm font-semibold text-white transition hover:bg-zinc-800 disabled:cursor-not-allowed disabled:opacity-60"
+            className="inline-flex cursor-pointer items-center gap-2 rounded-xl bg-zinc-950 px-3.5 py-2 text-sm font-semibold text-white transition hover:bg-zinc-800 disabled:cursor-not-allowed disabled:opacity-60"
             onClick={() => call("approve-link", `/api/projects/${p.id}/approve-link`, { method: "POST" })}
           >
             {spin("approve-link")}
@@ -102,7 +102,7 @@ export default function ProjectActions({
           {approvalUrl && (
             <>
               <button
-                className="inline-flex items-center gap-1.5 rounded-xl border border-zinc-200 bg-white px-3.5 py-2 text-sm font-medium text-zinc-800 transition hover:bg-zinc-50"
+                className="inline-flex cursor-pointer items-center gap-1.5 rounded-xl border border-zinc-200 bg-white px-3.5 py-2 text-sm font-medium text-zinc-800 transition hover:bg-zinc-50"
                 onClick={() => {
                   navigator.clipboard.writeText(approvalUrl);
                   setMsg("Link copied to clipboard");
@@ -113,13 +113,13 @@ export default function ProjectActions({
               </button>
               <button
                 disabled={busy !== null}
-                className="inline-flex items-center gap-1.5 rounded-xl border border-zinc-200 bg-white px-3.5 py-2 text-sm font-medium text-zinc-800 transition hover:bg-zinc-50 disabled:opacity-60"
+                className="inline-flex cursor-pointer items-center gap-1.5 rounded-xl border border-zinc-200 bg-white px-3.5 py-2 text-sm font-medium text-zinc-800 transition hover:bg-zinc-50 disabled:cursor-not-allowed disabled:opacity-60"
                 onClick={() => call("resend", `/api/projects/${p.id}/resend`, { method: "POST" })}
               >
                 {spin("resend")} Resend / nudge
               </button>
               <a
-                className="inline-flex items-center gap-1.5 rounded-xl border border-zinc-200 bg-white px-3.5 py-2 text-sm font-medium text-zinc-800 transition hover:bg-zinc-50"
+                className="inline-flex cursor-pointer items-center gap-1.5 rounded-xl border border-zinc-200 bg-white px-3.5 py-2 text-sm font-medium text-zinc-800 transition hover:bg-zinc-50"
                 href={`https://wa.me/?text=${encodeURIComponent(`Hi ${p.client_name}! I’ve sent your project scope for review. Please sign in or create your client account, verify your email, and approve it here: ${approvalUrl}`)}`}
                 target="_blank"
                 rel="noreferrer"
