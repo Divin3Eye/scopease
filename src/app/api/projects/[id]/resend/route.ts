@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import { supabaseServer } from "@/lib/supabase";
+import { supabaseAdmin, supabaseServer } from "@/lib/supabase";
 import { audit, newInviteToken } from "@/lib/approval-security";
 import { sendEmail } from "@/lib/email";
 
@@ -15,7 +15,8 @@ export async function POST(_req: Request, { params }: { params: Promise<{ id: st
 
   const { token, hash } = newInviteToken();
   const expiresAt = new Date(Date.now() + 15 * 60 * 1000);
-  const { data: invite, error } = await sb.from("approval_invitations").insert({
+  const admin = supabaseAdmin();
+  const { data: invite, error } = await admin.from("approval_invitations").insert({
     project_id: id, intended_email: p.client_email, token_hash: hash,
     scope_version: `${p.scope_text}:${p.base_price_usd}:${p.revisions_included}`,
     expires_at: expiresAt.toISOString(),
