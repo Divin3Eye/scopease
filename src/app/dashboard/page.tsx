@@ -2,6 +2,7 @@ import { isSupabaseConfigured, setupHint, supabaseServer } from "@/lib/supabase"
 import { fmtUSD, PROJECT_SELECT, type Plan, type Project } from "@/lib/types";
 import { Card, EmptyState, Notice, StatusPill } from "@/components/ui";
 import DismissibleNotice from "@/components/dismissible-notice";
+import DashboardProjectList from "@/components/dashboard-project-list";
 import {
   ArrowRight,
   CheckCircle2,
@@ -21,15 +22,6 @@ const actionFor = (project: Project) => {
   if (project.status === "Ready to Invoice") return { label: "Create invoice", hint: "Approved work is ready", icon: Receipt };
   if (project.status === "Active") return { label: "Quote a change", hint: "Keep extra work explicit", icon: FileCheck2 };
   return { label: "View receipt", hint: "Project complete", icon: Receipt };
-};
-
-const statusAccent = (project: Project) => {
-  if (project.archived) return "border-slate-200 bg-slate-50 text-slate-600";
-  if (project.status === "Draft") return "border-zinc-300 bg-[#fbf8f2] text-[#4d5650]";
-  if (project.status === "Awaiting Approval") return "border-[#ffd0b4] bg-[#fff4ed] text-[#c85a1d]";
-  if (project.status === "Active") return "border-[#c7d2ff] bg-[#eef2ff] text-[#2447c9]";
-  if (project.status === "Ready to Invoice") return "border-[#cfe2cf] bg-[#f0f7f0] text-[#406b43]";
-  return "border-[#cfe2cf] bg-[#f0f7f0] text-[#406b43]";
 };
 
 export default async function Dashboard() {
@@ -100,16 +92,16 @@ export default async function Dashboard() {
         </div>
       ) : (
         <>
-          <section aria-labelledby="attention-heading" className="rounded-[28px] border border-[rgba(23,34,29,.09)] bg-[#fbf8f2] p-5 shadow-[0_1px_2px_rgba(23,34,29,.04),0_12px_26px_rgba(23,34,29,.06)]">
-            <div className="mb-4 flex items-end justify-between gap-4">
+          <section aria-labelledby="attention-heading" className="rounded-[24px] border border-[rgba(23,34,29,.09)] bg-[#fbf8f2] p-4 shadow-[0_1px_2px_rgba(23,34,29,.04),0_12px_26px_rgba(23,34,29,.06)]">
+            <div className="mb-3 flex items-end justify-between gap-4">
               <div>
                 <p className="text-xs font-semibold uppercase text-[#c85a1d]">Decision queue</p>
-                <h2 id="attention-heading" className="mt-1 text-2xl font-semibold text-[#17221d]">Needs attention</h2>
+                <h2 id="attention-heading" className="mt-1 text-xl font-semibold text-[#17221d]">Needs attention</h2>
               </div>
               <span className="rounded-full border border-[#ffd0b4] bg-[#fff4ed] px-3 py-1 text-xs font-semibold text-[#c85a1d]">{needsAttention.length} waiting</span>
             </div>
             {needsAttention.length ? (
-              <div className="grid gap-3 lg:grid-cols-2">
+              <div className="grid gap-3 xl:grid-cols-3">
                 {needsAttention.map((project) => <DecisionCard key={project.id} project={project} featured />)}
               </div>
             ) : (
@@ -123,20 +115,7 @@ export default async function Dashboard() {
             )}
           </section>
 
-          <section aria-labelledby="all-projects-heading" className="rounded-[28px] border border-[rgba(23,34,29,.09)] bg-[#f4f0e8] p-5">
-            <div className="mb-4 flex flex-wrap items-end justify-between gap-3">
-              <div>
-                <p className="text-xs font-semibold uppercase text-[#81877f]">Project file</p>
-                <h2 id="all-projects-heading" className="mt-1 text-2xl font-semibold text-[#17221d]">All projects</h2>
-              </div>
-              <Link href="/projects/new" className="inline-flex min-h-10 cursor-pointer items-center gap-1.5 rounded-xl border border-[rgba(23,34,29,.16)] bg-[#fbf8f2] px-4 text-sm font-semibold text-[#17221d] transition hover:border-[#17221d]">
-                New project <ArrowRight className="h-4 w-4" />
-              </Link>
-            </div>
-            <div className="grid gap-3 md:grid-cols-2 xl:grid-cols-3">
-              {list.map((project) => <ProjectCard key={project.id} project={project} />)}
-            </div>
-          </section>
+          <DashboardProjectList projects={list} />
         </>
       )}
     </div>
@@ -145,12 +124,12 @@ export default async function Dashboard() {
 
 function DashboardHeader({ count }: { count: number }) {
   return (
-    <header className="relative overflow-hidden rounded-[32px] border border-[rgba(23,34,29,.09)] bg-[#fbf8f2] p-6 shadow-[0_4px_10px_rgba(23,34,29,.05),0_26px_64px_rgba(23,34,29,.11)] sm:p-8">
+    <header className="relative overflow-hidden rounded-[28px] border border-[rgba(23,34,29,.09)] bg-[#fbf8f2] p-5 shadow-[0_4px_10px_rgba(23,34,29,.05),0_18px_48px_rgba(23,34,29,.09)] sm:p-6">
       <div className="absolute inset-0 opacity-60 [background-image:linear-gradient(rgba(49,92,255,.08)_1px,transparent_1px),linear-gradient(90deg,rgba(49,92,255,.08)_1px,transparent_1px)] [background-size:32px_32px]" aria-hidden />
       <div className="relative flex flex-wrap items-end justify-between gap-5">
         <div>
-          <h1 className="max-w-2xl text-4xl font-semibold leading-tight text-[#17221d] sm:text-5xl">Your project file is ready.</h1>
-          <p className="mt-3 max-w-xl text-sm leading-6 text-[#4d5650]">
+          <h1 className="max-w-2xl text-3xl font-semibold leading-tight text-[#17221d] sm:text-4xl">Project command center.</h1>
+          <p className="mt-2 max-w-xl text-sm leading-6 text-[#4d5650]">
             {count ? `${count} live project${count === 1 ? "" : "s"}. Keep each scope, approval, change, message, and invoice in one calm record.` : "Turn a new brief into an approved, invoice-ready commitment."}
           </p>
         </div>
@@ -183,34 +162,6 @@ function Summary({ label, value, detail, tone }: { label: string; value: string;
         <p className="truncate text-xs text-[#4d5650]">{detail}</p>
       </div>
     </Card>
-  );
-}
-
-function ProjectCard({ project }: { project: Project }) {
-  return (
-    <Link href={`/projects/${project.id}`} className={`group block rounded-[24px] border p-4 shadow-[0_1px_2px_rgba(23,34,29,.04),0_12px_26px_rgba(23,34,29,.06)] transition hover:-translate-y-0.5 hover:shadow-[0_4px_10px_rgba(23,34,29,.05),0_26px_64px_rgba(23,34,29,.11)] ${statusAccent(project)}`}>
-      <div className="flex items-start justify-between gap-3">
-        <div className="min-w-0">
-          <p className="truncate font-semibold text-[#17221d]">{project.client_name}</p>
-          <p className="mt-1 truncate text-xs text-[#4d5650]">{project.client_email}</p>
-        </div>
-        <StatusPill status={project.archived ? "Archived" : project.status} />
-      </div>
-      <div className="mt-5 grid grid-cols-2 gap-2">
-        <div className="rounded-2xl bg-white/70 p-3">
-          <p className="text-xs font-semibold uppercase text-[#81877f]">Value</p>
-          <p className="mt-1 font-semibold text-[#17221d]">{fmtUSD(project.base_price_usd)}</p>
-        </div>
-        <div className="rounded-2xl bg-white/70 p-3">
-          <p className="text-xs font-semibold uppercase text-[#81877f]">Revisions</p>
-          <p className="mt-1 font-semibold text-[#17221d]">{project.revisions_used}/{project.revisions_included}</p>
-        </div>
-      </div>
-      <div className="mt-4 flex items-center justify-between border-t border-[rgba(23,34,29,.09)] pt-3 text-sm">
-        <span className="font-semibold text-[#315cff]">{project.archived ? "View archive" : actionFor(project).label}</span>
-        <ArrowRight className="h-4 w-4 text-[#81877f] transition group-hover:translate-x-1 group-hover:text-[#315cff]" />
-      </div>
-    </Link>
   );
 }
 
