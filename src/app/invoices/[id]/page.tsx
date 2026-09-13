@@ -80,16 +80,19 @@ export default async function InvoicePage({ params }: { params: Promise<{ id: st
           </Notice>
         )}
         <p className="mt-4 text-xs text-zinc-500">
-          Razorpay payment link (Phase 2): {inv.razorpay_link ?? "not connected yet — stubbed"}
+          Razorpay payment link: {inv.razorpay_link ?? "not created yet"}
         </p>
         <div className="no-print mt-3 flex flex-wrap gap-2">
-          <button
-            disabled
-            title="Coming in Phase 2"
-            className="cursor-not-allowed rounded-xl border border-zinc-200 px-4 py-2 text-sm text-zinc-400"
-          >
-            Pay via Razorpay (coming in Phase 2)
-          </button>
+          {inv.razorpay_link && inv.status === "Unpaid" && (
+            <a
+              href={inv.razorpay_link}
+              target="_blank"
+              rel="noreferrer"
+              className="rounded-xl bg-obsidian-ink px-4 py-2 text-sm font-semibold text-white transition hover:bg-carbon"
+            >
+              Pay via Razorpay
+            </a>
+          )}
           <PrintButton />
         </div>
       </Card>

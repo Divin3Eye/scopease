@@ -3,7 +3,7 @@ import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { fmtUSD, type ChangeRequest, type Invoice, type Project } from "@/lib/types";
 import { Card, EmptyState, Notice, StatusPill } from "@/components/ui";
-import { Copy, Loader2, MessageCircle, Plus, Receipt } from "lucide-react";
+import { Copy, CreditCard, Loader2, MessageCircle, Plus, Receipt } from "lucide-react";
 
 export default function ProjectActions({
   project: p,
@@ -343,6 +343,23 @@ export default function ProjectActions({
                     {busy === `remind-${inv.id}` ? "Sending…" : "Remind client"}
                   </button>
                   <button
+                    disabled={busy === `razorpay-${inv.id}`}
+                    className="inline-flex items-center gap-1.5 rounded-lg border border-zinc-200 px-2.5 py-1 text-xs font-medium text-zinc-700 hover:bg-zinc-50 disabled:opacity-60"
+                    onClick={() => call(`razorpay-${inv.id}`, `/api/invoices/${inv.id}/razorpay-link`, { method: "POST" })}
+                  >
+                    {busy === `razorpay-${inv.id}` ? "Creating…" : <><CreditCard className="h-3.5 w-3.5" /> Razorpay link</>}
+                  </button>
+                  {inv.razorpay_link && (
+                    <a
+                      href={inv.razorpay_link}
+                      target="_blank"
+                      rel="noreferrer"
+                      className="rounded-lg border border-zinc-200 px-2.5 py-1 text-xs font-medium text-zinc-700 hover:bg-zinc-50"
+                    >
+                      Open link
+                    </a>
+                  )}
+                  <button
                     disabled={busy === `pay-${inv.id}`}
                     className="rounded-lg border border-zinc-200 px-2.5 py-1 text-xs font-medium text-zinc-700 hover:bg-zinc-50 disabled:opacity-60"
                     onClick={() => {
@@ -362,7 +379,7 @@ export default function ProjectActions({
           ))}
         </div>
         <p className="mt-3 text-xs text-zinc-500">
-          Razorpay payment link: stubbed in Phase 1 (shows placeholder on invoice).
+          Razorpay links are created from unpaid invoices when production Razorpay keys and currency are configured.
         </p>
         <a href={`/projects/${p.id}/proof`} className="mt-3 inline-flex text-sm font-medium text-iris-pulse hover:underline">
           View / print proof packet →

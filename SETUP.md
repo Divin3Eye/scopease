@@ -5,7 +5,7 @@ Next.js 16 + Tailwind v4 + Supabase scaffold with the full freelancer→client�
 - Project creation: client name+email, scope text, **USD-only**, revisions counter (default 2, over-limit banner auto-suggests a change order)
 - Client approval link: verified client account, timestamp + saved approval record, “quoted separately” notice, short-lived invitation, regenerate/resend + WhatsApp share
 - Change requests: log → quote USD+days → shareable link with OG preview (title + price + days) → Approve (billable + snapshot) / Decline-with-note → Draft Quote → re-quote loop
-- Invoices: one-click from scope + approved changes, auto-numbering INV-001…, GST/tax % field, web view + print/PDF, Mark as Paid (logs who+when), Razorpay STUBBED
+- Invoices: one-click from scope + approved changes, auto-numbering INV-001…, GST/tax % field, web view + print/PDF, Mark as Paid (logs who+when), optional Razorpay payment links
 - Dashboard: 5 statuses (Draft / Awaiting Approval / Active / Ready to Invoice / Completed), change-request states, Free-tier 1-active-project guard (UI + DB trigger)
 
 ## Run locally
@@ -29,9 +29,11 @@ npm run dev                  # http://localhost:3000
 - Approval invitations are bound to the intended client email and scope version, expire, and require a signed-in, email-verified client account.
 - Project detail pages show immutable database-backed approval snapshots and audit events. These are the source of truth for proof records.
 
-## What's stubbed (Phase 2)
-- Razorpay payment link (`razorpay_link` column exists, invoice shows “not connected yet”)
+## Optional production integrations
+- Razorpay payment links (`RAZORPAY_KEY_ID`, `RAZORPAY_KEY_SECRET`, `RAZORPAY_CURRENCY`, and `RAZORPAY_WEBHOOK_SECRET`). Configure the Razorpay webhook URL as `https://app.scopease.xyz/api/webhooks/razorpay` and subscribe to `payment_link.paid`.
 - Automated approval, change-order, and nudge email is supported when `RESEND_API_KEY` and `RESEND_FROM_EMAIL` are configured; copy/WhatsApp remains the safe fallback.
+
+## What's stubbed (Phase 2)
 - Snapshot PDFs (immutable database records now; use the invoice/project browser print flow to save a PDF until dedicated Storage-backed snapshot generation is added)
 
 ## Smoke test the loop

@@ -1,0 +1,49 @@
+import { NextResponse } from "next/server";
+import { apiError } from "@/lib/api";
+import { createRazorpayPaymentLink } from "@/lib/razorpay";
+import { supabaseServer } from "@/lib/supabase";
+
+export async function POST(_req: Request, { params }: { params: Promise<{ id: string }> }) {
+  try {
+    const { id } = await params;
+    const sb = await supabaseServer();
+    const {
+      data: { user },
+    } = await sb.auth.getUser();
+    if (!user) return NextResponse.json({ error: "Login required" }, { status: 401 });
+
+    const { data: invoice } = await sb
+      .from("invoices")
+      .select("id, number, total_usd, status, razorpay_link, project_id")
+      .eq("id", id)
+      .single();
+    if (!invoice) return NextResponse.json({ error: "Invoice not found." }, { status: 404 });
+    if (invoice.status === "Paid") return NextResponse.json({ error: "This invoice is already paid." }, { status: 400 });
+    if (invoice.razorpay_link) {
+      return NextResponse.json({ message: "Razorpay payment link is ready.", url: invoice.razorpay_link });
+    }
+
+    const { data: project } = await sb
+      .from("projects")
+      .select("id, owner_id, client_name, client_email")
+      .eq("id", invoice.project_id)
+      .eq("owner_id", user.id)
+      .single();
+    if (!project) return NextResponse.json({ error: "Invoice not found." }, { status: 404 });
+
+    const link = await createRazorpayPaymentLink({
+      invoiceId: invoice.id,
+      invoiceNumber: invoice.number,
+      amount: Number(invoice.total_usd),
+      customer: { name: project.client_name, email: project.client_email },
+      description: `Scopease invoice ${invoice.number}`,
+      callbackUrl: `${process.env.NEXT_PUBLIC_APP_URL}/invoices/${invoice.id}`,
+    });
+
+    const { error } = await sb.from("invoices").update({ razorpay_link: link.short_url }).eq("id", invoice.id);
+    if (error) throw error;
+    return NextResponse.json({ message: "Razorpay payment link created.", url: link.short_url });
+  } catch (error) {
+    return apiError(error);
+  }
+}
