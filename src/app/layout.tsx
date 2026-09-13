@@ -68,48 +68,38 @@ export default async function RootLayout({ children }: { children: React.ReactNo
             Claim lifetime <span aria-hidden>→</span>
           </Link>
         </div>}
-        <header className="sticky top-0 z-40 border-b border-obsidian-ink/15 bg-canvas/95 backdrop-blur">
-          <div className="mx-auto flex h-16 w-full max-w-6xl items-center justify-between px-4">
-            <Link href="/" className="flex items-center gap-2" aria-label="Scopease home">
-              <span aria-hidden className="h-2 w-2 rounded-full bg-obsidian-ink" />
-              <span className="text-base font-bold tracking-tight text-obsidian-ink">
-                scopease
+        <header className="sticky top-0 z-40 border-b border-[rgba(23,34,29,.08)] bg-[#f4f0e8]/90 backdrop-blur-xl">
+          <div className="mx-auto flex h-[72px] w-full max-w-6xl items-center justify-between px-4">
+            <Link href={userEmail ? "/dashboard" : "/"} className="group inline-flex items-center gap-3" aria-label="Scopease home">
+              <span aria-hidden className="grid h-9 w-9 place-items-center rounded-2xl border border-[rgba(23,34,29,.12)] bg-[#fbf8f2] shadow-[0_1px_2px_rgba(23,34,29,.04),0_12px_26px_rgba(23,34,29,.06)]">
+                <span className="h-2.5 w-2.5 rounded-full bg-[#315cff]" />
+              </span>
+              <span className="text-lg font-bold text-[#17221d]">
+                Scopease
               </span>
             </Link>
-            <nav className="flex items-center gap-1 text-sm" aria-label="Primary">
+            <nav className="flex items-center gap-2 text-sm" aria-label="Account">
               {userEmail ? (
                 <>
                   <Link
-                    href="/dashboard"
-                    className="rounded-lg px-3 py-1.5 text-obsidian-ink transition hover:bg-black/5"
-                  >
-                    Dashboard
-                  </Link>
-                  <Link
-                    href="/projects/new"
-                    className="hidden rounded-lg px-3 py-1.5 text-obsidian-ink transition hover:bg-black/5 sm:inline"
-                  >
-                    New project
-                  </Link>
-                  <Link
                     href="/account/settings"
-                    className="hidden rounded-lg px-3 py-1.5 text-obsidian-ink transition hover:bg-black/5 sm:inline-flex sm:items-center sm:gap-1.5"
+                    className="inline-flex min-h-10 cursor-pointer items-center gap-1.5 rounded-2xl border border-[rgba(23,34,29,.12)] bg-[#fbf8f2] px-3.5 text-sm font-semibold text-[#17221d] shadow-[0_1px_2px_rgba(23,34,29,.04)] transition hover:border-[#315cff]/40 hover:text-[#315cff]"
                   >
-                    <Settings className="h-3.5 w-3.5" /> Account
+                    <Settings className="h-3.5 w-3.5" /> Settings
                   </Link>
-                  <span
-                    className="hidden max-w-40 truncate px-2 text-xs text-fog md:inline"
-                    title={userEmail}
-                  >
-                    {userEmail}
-                  </span>
                   <SignOutButton />
                 </>
               ) : (
                 <>
                   <Link
+                    href="/signup"
+                    className="hidden min-h-10 items-center rounded-2xl bg-[#17221d] px-[18px] text-[15px] font-semibold text-white shadow-[0_10px_24px_rgba(23,34,29,.14)] transition hover:bg-[#101613] sm:inline-flex"
+                  >
+                    Create account
+                  </Link>
+                  <Link
                     href="/login"
-                    className="ml-1 rounded-full border border-obsidian-ink bg-transparent px-[18px] py-2 text-[15px] font-medium text-obsidian-ink transition hover:bg-obsidian-ink hover:text-white"
+                    className="ml-1 inline-flex min-h-10 items-center rounded-2xl border border-[rgba(23,34,29,.16)] bg-[#fbf8f2] px-[18px] text-[15px] font-semibold text-[#17221d] transition hover:border-[#17221d]"
                   >
                     Log in
                   </Link>

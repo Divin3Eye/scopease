@@ -19,7 +19,7 @@ export function SignOutButton() {
         router.push("/");
         router.refresh();
       }}
-      className="inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-sm text-obsidian-ink transition hover:bg-black/5 disabled:opacity-60"
+      className="inline-flex min-h-10 cursor-pointer items-center gap-1.5 rounded-2xl px-3.5 text-sm font-semibold text-[#4d5650] transition hover:bg-[#fbf8f2] hover:text-[#17221d] disabled:cursor-not-allowed disabled:opacity-60"
     >
       <LogOut className="h-3.5 w-3.5" />
       {loading ? "Signing out…" : "Sign out"}
