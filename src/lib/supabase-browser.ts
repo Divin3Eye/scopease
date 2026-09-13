@@ -1,13 +1,17 @@
 import { createBrowserClient } from "@supabase/ssr";
-import { createClient } from "@supabase/supabase-js";
+import { createClient, type SupabaseClient } from "@supabase/supabase-js";
 
 const url = process.env.NEXT_PUBLIC_SUPABASE_URL!;
 const anon = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!;
 
+let browserClient: SupabaseClient | null = null;
+let linkClient: SupabaseClient | null = null;
+
 // Session client: cookie-backed, server-readable. Use for reading the
 // session, establishing it in /auth/callback, password sign-in, and sign-out.
 export function createBrowser() {
-  return createBrowserClient(url, anon);
+  browserClient ??= createBrowserClient(url, anon);
+  return browserClient;
 }
 
 // Link-issuing client: plain supabase-js with implicit flow. Use ONLY to
@@ -21,7 +25,7 @@ export function createBrowser() {
 // implicit flow makes Supabase send token/hash links instead, which
 // /auth/callback redeems via verifyOtp / URL-hash detection on any device.
 export function createLinkClient() {
-  return createClient(url, anon, {
+  linkClient ??= createClient(url, anon, {
     auth: {
       flowType: "implicit",
       persistSession: false,
@@ -29,4 +33,5 @@ export function createLinkClient() {
       autoRefreshToken: false,
     },
   });
+  return linkClient;
 }

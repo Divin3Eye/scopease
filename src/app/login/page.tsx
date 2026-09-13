@@ -1,6 +1,5 @@
 "use client";
 
-import { createBrowserClient } from "@supabase/ssr";
 import { useRouter, useSearchParams } from "next/navigation";
 import Link from "next/link";
 import { Suspense, useEffect, useMemo, useState } from "react";
@@ -17,10 +16,7 @@ const configured = Boolean(
 function LoginInner() {
   const router = useRouter();
   const params = useSearchParams();
-  const supabase = useMemo(
-    () => (configured ? createBrowser() : createBrowserClient("https://placeholder.supabase.co", "placeholder")),
-    []
-  );
+  const supabase = useMemo(() => (configured ? createBrowser() : null), []);
 
   const nextPath = params.get("next") ?? "/dashboard";
   const isApprovalFlow = params.get("context") === "approval" || nextPath.startsWith("/a/");
@@ -33,8 +29,9 @@ function LoginInner() {
 
   useEffect(() => {
     if (!configured) return;
-    supabase.auth.getSession().then(({ data }) => {
-      if (data.session) router.replace(nextPath);
+    if (!supabase) return;
+    supabase.auth.getSession().then((result) => {
+      if (result.data.session) router.replace(nextPath);
     });
   }, [nextPath, router, supabase]);
 
@@ -63,6 +60,7 @@ function LoginInner() {
     e.preventDefault();
     setLoading("password");
     setError("");
+    if (!supabase) return;
     const { error: err } = await supabase.auth.signInWithPassword({
       email: email.trim(),
       password,

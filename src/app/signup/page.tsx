@@ -1,6 +1,5 @@
 "use client";
 
-import { createBrowserClient } from "@supabase/ssr";
 import { useRouter, useSearchParams } from "next/navigation";
 import Link from "next/link";
 import { Suspense, useEffect, useMemo, useState } from "react";
@@ -17,10 +16,7 @@ const configured = Boolean(
 function SignupInner() {
   const router = useRouter();
   const params = useSearchParams();
-  const supabase = useMemo(
-    () => (configured ? createBrowser() : createBrowserClient("https://placeholder.supabase.co", "placeholder")),
-    []
-  );
+  const supabase = useMemo(() => (configured ? createBrowser() : null), []);
   const nextPath = params.get("next") ?? "/dashboard";
   const isApprovalFlow = params.get("context") === "approval" || nextPath.startsWith("/a/");
   const [email, setEmail] = useState(params.get("email") ?? "");
@@ -31,8 +27,9 @@ function SignupInner() {
 
   useEffect(() => {
     if (!configured) return;
-    supabase.auth.getSession().then(({ data }) => {
-      if (data.session) router.replace(nextPath);
+    if (!supabase) return;
+    supabase.auth.getSession().then((result) => {
+      if (result.data.session) router.replace(nextPath);
     });
   }, [nextPath, router, supabase]);
 
@@ -62,6 +59,7 @@ function SignupInner() {
     }
     if (!data.session) setSent(true);
     else {
+      if (!supabase) return;
       await supabase.auth.setSession({
         access_token: data.session.access_token,
         refresh_token: data.session.refresh_token,
