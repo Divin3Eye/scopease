@@ -105,71 +105,42 @@ export default async function RootLayout({ children }: { children: React.ReactNo
             <div>
               <p className="flex items-center gap-2 text-base font-bold tracking-tight text-white">
                 <span aria-hidden className="h-2 w-2 rounded-full bg-white" />
-                scopease
+                Scopease
               </p>
               <p className="mt-3 max-w-sm text-sm leading-6 text-white/65">
-                A calm project file for approvals, changes, messages, invoices, and proof records.
+                Scope changes, without the awkward conversation.
               </p>
             </div>
             <nav aria-label="Product">
               <p className="text-sm font-bold text-white">Product</p>
               <ul className="mt-2.5 space-y-2.5 text-sm">
-                {userEmail && <li>
-                  <Link className="text-white/65 transition hover:text-white" href="/dashboard">
-                    Dashboard
-                  </Link>
-                </li>}
-                {userEmail && <li>
-                  <Link
-                    className="text-white/65 transition hover:text-white"
-                    href="/projects/new"
-                  >
-                    New project
-                  </Link>
-                </li>}
-                {userEmail && <li>
-                  <Link className="text-white/65 transition hover:text-white" href="/account/settings">
-                    Account settings
-                  </Link>
-                </li>}
-                {!userEmail && <li>
-                  <Link className="text-white/65 transition hover:text-white" href="/login">
-                    Log in
-                  </Link>
-                </li>}
-                {!userEmail && <li>
-                  <Link className="text-white/65 transition hover:text-white" href="/signup">
-                    Create account
-                  </Link>
-                </li>}
+                <li><a className="text-white/65 transition hover:text-white" href="https://scopease.xyz/#scope">Scope</a></li>
+                <li><a className="text-white/65 transition hover:text-white" href="https://scopease.xyz/#formalize">Process</a></li>
+                <li><a className="text-white/65 transition hover:text-white" href="https://scopease.xyz/#approval">Approval</a></li>
+                <li><a className="text-white/65 transition hover:text-white" href="https://scopease.xyz/#pricing">Pricing</a></li>
               </ul>
             </nav>
             <nav aria-label="Company">
               <p className="text-sm font-bold text-white">Company</p>
               <ul className="mt-2.5 space-y-2.5 text-sm">
-                <li>
-                  <Link className="text-white/65 transition hover:text-white" href="/">
-                    Home
-                  </Link>
-                </li>
-                <li>
-                  <Link className="text-white/65 transition hover:text-white" href="/dashboard">
-                    Pricing
-                  </Link>
-                </li>
+                <li><a className="text-white/65 transition hover:text-white" href="https://scopease.xyz/contact">Contact</a></li>
+                <li><a className="text-white/65 transition hover:text-white" href="https://scopease.xyz/terms">Terms</a></li>
+                <li><a className="text-white/65 transition hover:text-white" href="https://scopease.xyz/privacy">Privacy</a></li>
+                <li><a className="text-white/65 transition hover:text-white" href="https://scopease.xyz/refunds">Refunds</a></li>
               </ul>
             </nav>
-            <div>
-              <p className="text-sm font-bold text-white">Trust note</p>
-              <p className="mt-2.5 text-sm leading-6 text-white/65">
-                Scopease records agreements and payment status. It does not replace escrow or a contract.
-              </p>
-            </div>
+            <nav aria-label="Start">
+              <p className="text-sm font-bold text-white">Start</p>
+              <ul className="mt-2.5 space-y-2.5 text-sm">
+                <li><Link className="text-white/65 transition hover:text-white" href="/signup">Protect a project</Link></li>
+                <li><Link className="text-white/65 transition hover:text-white" href="/login">Log in</Link></li>
+              </ul>
+            </nav>
           </div>
           <div className="border-t border-white/10">
             <div className="mx-auto flex w-full max-w-6xl flex-col gap-1 px-4 py-4 text-xs text-white/50 sm:flex-row sm:items-center sm:justify-between">
-              <p>© {new Date().getFullYear()} Scopease.</p>
-              <p>Built for scope clarity, not payment guarantees.</p>
+              <p>© {new Date().getFullYear()} Scopease</p>
+              <p>Draw the line.</p>
             </div>
           </div>
         </footer>
