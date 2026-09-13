@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { Inter, Source_Serif_4 } from "next/font/google";
 import "./globals.css";
 import { isSupabaseConfigured, supabaseServer } from "@/lib/supabase";
+import ScrollToTop from "@/components/scroll-to-top";
 import { Settings } from "lucide-react";
 import Link from "next/link";
 
@@ -67,10 +68,11 @@ export default async function RootLayout({ children }: { children: React.ReactNo
             Claim lifetime <span aria-hidden>→</span>
           </Link>
         </div>}
-        <header className="sticky top-0 z-40 border-b border-[rgba(23,34,29,.08)] bg-[#f4f0e8]/90 backdrop-blur-xl">
-          <div className="mx-auto flex h-[72px] w-full max-w-6xl items-center justify-between px-4">
+        <ScrollToTop />
+        <header className="sticky top-0 z-40 border-b border-[rgba(23,34,29,.08)] bg-[#f4f0e8]/90 px-3 py-2 backdrop-blur-xl">
+          <div className="mx-auto flex h-14 w-full max-w-6xl items-center justify-between rounded-[22px] border border-[rgba(23,34,29,.08)] bg-[#fbf8f2]/80 px-3 shadow-[0_1px_2px_rgba(23,34,29,.04),0_12px_26px_rgba(23,34,29,.06)]">
             <Link href={userEmail ? "/dashboard" : "/"} className="group inline-flex items-center gap-3" aria-label="Scopease home">
-              <span aria-hidden className="grid h-9 w-9 place-items-center rounded-2xl border border-[rgba(23,34,29,.12)] bg-[#fbf8f2] shadow-[0_1px_2px_rgba(23,34,29,.04),0_12px_26px_rgba(23,34,29,.06)]">
+              <span aria-hidden className="grid h-9 w-9 place-items-center rounded-2xl border border-[rgba(23,34,29,.12)] bg-white">
                 <span className="h-2.5 w-2.5 rounded-full bg-[#315cff]" />
               </span>
               <span className="text-lg font-bold text-[#17221d]">
@@ -82,7 +84,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
                 <>
                   <Link
                     href="/account/settings"
-                    className="inline-flex min-h-10 cursor-pointer items-center gap-1.5 rounded-2xl border border-[rgba(23,34,29,.12)] bg-[#fbf8f2] px-3.5 text-sm font-semibold text-[#17221d] shadow-[0_1px_2px_rgba(23,34,29,.04)] transition hover:border-[#315cff]/40 hover:text-[#315cff]"
+                    className="inline-flex min-h-10 cursor-pointer items-center gap-1.5 rounded-2xl border border-[rgba(23,34,29,.12)] bg-white px-3.5 text-sm font-semibold text-[#17221d] transition hover:border-[#315cff]/40 hover:text-[#315cff]"
                   >
                     <Settings className="h-3.5 w-3.5" /> Settings
                   </Link>
