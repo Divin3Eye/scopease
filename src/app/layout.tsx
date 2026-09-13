@@ -3,7 +3,6 @@ import { Inter, Source_Serif_4 } from "next/font/google";
 import "./globals.css";
 import { isSupabaseConfigured, supabaseServer } from "@/lib/supabase";
 import { Settings } from "lucide-react";
-import { SignOutButton } from "@/components/auth-buttons";
 import Link from "next/link";
 
 const inter = Inter({
@@ -87,7 +86,6 @@ export default async function RootLayout({ children }: { children: React.ReactNo
                   >
                     <Settings className="h-3.5 w-3.5" /> Settings
                   </Link>
-                  <SignOutButton />
                 </>
               ) : (
                 <>

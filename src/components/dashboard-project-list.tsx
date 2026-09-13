@@ -61,7 +61,7 @@ export default function DashboardProjectList({ projects }: { projects: Project[]
             className="h-11 w-full rounded-2xl border border-[rgba(23,34,29,.12)] bg-[#fbf8f2] pl-9 pr-3 text-sm text-[#17221d] outline-none transition placeholder:text-[#81877f] focus:border-[#315cff] focus:ring-2 focus:ring-[#315cff]/20"
           />
         </label>
-        <div className="flex gap-2 overflow-x-auto pb-1 lg:max-w-[620px]" aria-label="Project filters">
+        <div className="scrollbar-none flex gap-2 overflow-x-auto pb-1 lg:max-w-[620px]" aria-label="Project filters">
           {filters.map((item) => (
             <button
               key={item}
