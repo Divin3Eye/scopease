@@ -37,7 +37,7 @@ export default function NewProject() {
         setErr(data.error ?? "Failed");
         return;
       }
-      router.push(`/projects/${data.id}`);
+      router.push(`/projects/${data.id}?approval_sent=${data.approval_email_sent ? "1" : "ready"}`);
     } finally {
       setLoading(false);
     }
@@ -56,12 +56,12 @@ export default function NewProject() {
             <p className="text-xs font-semibold uppercase text-[#81877f]">New project file</p>
             <h1 className="mt-2 max-w-2xl text-4xl font-semibold leading-tight text-[#17221d]">Start with the commitment.</h1>
             <p className="mt-3 max-w-xl text-sm leading-6 text-[#4d5650]">
-              Add the client, lock the first scope, set the approved value, then send the approval link from the project page.
+              Add the client, lock the first scope, and Scopease will email the first approval link automatically.
             </p>
           </div>
           <div className="rounded-2xl border border-[rgba(23,34,29,.09)] bg-white/70 p-4 text-sm text-[#4d5650]">
             <strong className="block text-[#17221d]">What happens next</strong>
-            Scopease creates a draft file first, so you can review it before inviting the client.
+            Scopease sends one approval link to the client as soon as the file is created.
           </div>
         </div>
       </header>

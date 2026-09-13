@@ -7,8 +7,15 @@ import Link from "next/link";
 import { redirect } from "next/navigation";
 import ProjectActions from "./actions";
 
-export default async function ProjectDetail({ params }: { params: Promise<{ id: string }> }) {
+export default async function ProjectDetail({
+  params,
+  searchParams,
+}: {
+  params: Promise<{ id: string }>;
+  searchParams?: Promise<{ approval_sent?: string }>;
+}) {
   const { id } = await params;
+  const approvalSent = (await searchParams)?.approval_sent;
   if (!isSupabaseConfigured()) return <Notice tone="warn">{setupHint}</Notice>;
 
   const sb = await supabaseServer();
@@ -39,6 +46,14 @@ export default async function ProjectDetail({ params }: { params: Promise<{ id: 
   return (
     <div className="mx-auto max-w-6xl space-y-5 pb-10">
       <ProjectTopBar project={p} totalApproved={totalApproved} savedRecords={proofSnapshots?.length ?? 0} />
+
+      {approvalSent && (
+        <Notice tone={approvalSent === "1" ? "success" : "warn"}>
+          {approvalSent === "1"
+            ? "Project created and 1 approval link has already been sent to the client."
+            : "Project created and 1 approval link is ready. Email delivery needs attention."}
+        </Notice>
+      )}
 
       {overRevisions && (
         <Notice tone="warn">

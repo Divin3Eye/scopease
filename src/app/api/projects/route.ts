@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { apiError } from "@/lib/api";
+import { createProjectApprovalInvitation } from "@/lib/approval-security";
 import { supabaseServer } from "@/lib/supabase";
 import { email, jsonBody, money, nonNegativeInteger, requiredText } from "@/lib/validation";
 
@@ -27,8 +28,16 @@ export async function POST(req: Request) {
     client_name, client_email, scope_text, base_price_usd,
     currency: "USD",
     revisions_included,
-  }).select("id").single();
+  }).select("id, client_name, client_email, scope_text, base_price_usd, revisions_included").single();
   if (error) return NextResponse.json({ error: error.message }, { status: 400 });
-  return NextResponse.json(data);
+  const invite = await createProjectApprovalInvitation(data, user.id);
+  return NextResponse.json({
+    id: data.id,
+    message: invite.sent
+      ? "Project created and 1 approval link has been sent to the client."
+      : "Project created and 1 approval link is ready. Email delivery is not configured yet.",
+    approval_url: invite.url,
+    approval_email_sent: invite.sent,
+  });
   } catch (error) { return apiError(error); }
 }

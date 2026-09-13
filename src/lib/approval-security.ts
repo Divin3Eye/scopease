@@ -1,5 +1,6 @@
 import { createHash, randomBytes } from "node:crypto";
 import { supabaseAdmin, supabaseServer } from "@/lib/supabase";
+import { sendEmail } from "@/lib/email";
 
 export const INVITE_TTL_MS = 15 * 60 * 1000;
 
@@ -37,4 +38,45 @@ export async function audit(event_type: string, invitation: Invitation, actor_us
     actor_user_id, event_type, scope_version: invitation.scope_version,
     change_order_version: invitation.change_order_version, details,
   });
+}
+
+type ProjectForInvite = {
+  id: string;
+  client_name: string;
+  client_email: string;
+  scope_text: string;
+  base_price_usd: number;
+  revisions_included: number;
+};
+
+export async function createProjectApprovalInvitation(project: ProjectForInvite, actorUserId: string) {
+  const { token, hash } = newInviteToken();
+  const expiresAt = new Date(Date.now() + INVITE_TTL_MS);
+  const scopeVersion = `${project.scope_text}:${project.base_price_usd}:${project.revisions_included}`;
+  const admin = supabaseAdmin();
+  const { data: invite, error } = await admin
+    .from("approval_invitations")
+    .insert({
+      project_id: project.id,
+      intended_email: project.client_email,
+      token_hash: hash,
+      scope_version: scopeVersion,
+      expires_at: expiresAt.toISOString(),
+    })
+    .select("id, project_id, change_request_id, scope_version, change_order_version, expires_at")
+    .single();
+
+  if (error || !invite) throw new Error(error?.message ?? "Unable to create approval invitation.");
+
+  await admin.from("projects").update({ status: "Awaiting Approval" }).eq("id", project.id);
+  await audit("invite_created", invite, actorUserId);
+
+  const url = `${process.env.NEXT_PUBLIC_APP_URL}/a/${token}`;
+  const { sent } = await sendEmail({
+    to: project.client_email,
+    subject: `Please approve your project scope — ${project.client_name}`,
+    text: `Hi ${project.client_name},\n\nA Scopease project was created for you and needs your approval before work continues.\n\nReview it here: ${url}\n\nPlease sign in or create your client account with this email address, verify your email, and approve the scope if everything looks correct.\n\nIf you were not expecting this project, you can ignore this email.`,
+  });
+
+  return { url, sent, expiresAt };
 }

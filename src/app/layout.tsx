@@ -1,8 +1,8 @@
 import type { Metadata } from "next";
 import { Inter, Source_Serif_4 } from "next/font/google";
 import "./globals.css";
+import AccountNav from "@/components/account-nav";
 import { isSupabaseConfigured, supabaseServer } from "@/lib/supabase";
-import { Settings } from "lucide-react";
 import Link from "next/link";
 
 const inter = Inter({
@@ -69,31 +69,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
               </span>
             </Link>
             <nav className="flex items-center gap-2 text-sm" aria-label="Account">
-              {userEmail ? (
-                <>
-                  <Link
-                    href="/account/settings"
-                    className="inline-flex min-h-10 cursor-pointer items-center gap-1.5 rounded-2xl border border-[rgba(23,34,29,.12)] bg-white px-3.5 text-sm font-semibold text-[#17221d] transition hover:border-[#315cff]/40 hover:text-[#315cff]"
-                  >
-                    <Settings className="h-3.5 w-3.5" /> Settings
-                  </Link>
-                </>
-              ) : (
-                <>
-                  <Link
-                    href="/signup"
-                    className="hidden min-h-10 items-center rounded-2xl bg-[#17221d] px-[18px] text-[15px] font-semibold text-white shadow-[0_10px_24px_rgba(23,34,29,.14)] transition hover:bg-[#101613] sm:inline-flex"
-                  >
-                    Create account
-                  </Link>
-                  <Link
-                    href="/login"
-                    className="ml-1 inline-flex min-h-10 items-center rounded-2xl border border-[rgba(23,34,29,.16)] bg-[#fbf8f2] px-[18px] text-[15px] font-semibold text-[#17221d] transition hover:border-[#17221d]"
-                  >
-                    Log in
-                  </Link>
-                </>
-              )}
+              <AccountNav initialUserEmail={userEmail} />
             </nav>
           </div>
         </header>
