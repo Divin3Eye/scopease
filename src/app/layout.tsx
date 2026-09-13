@@ -2,7 +2,6 @@ import type { Metadata } from "next";
 import { Inter, Source_Serif_4 } from "next/font/google";
 import "./globals.css";
 import { isSupabaseConfigured, supabaseServer } from "@/lib/supabase";
-import ScrollToTop from "@/components/scroll-to-top";
 import { Settings } from "lucide-react";
 import Link from "next/link";
 
@@ -68,7 +67,6 @@ export default async function RootLayout({ children }: { children: React.ReactNo
             Claim lifetime <span aria-hidden>→</span>
           </Link>
         </div>}
-        <ScrollToTop />
         <header className="sticky top-0 z-40 border-b border-[rgba(23,34,29,.08)] bg-[#f4f0e8]/90 px-3 py-2 backdrop-blur-xl">
           <div className="mx-auto flex h-14 w-full max-w-6xl items-center justify-between rounded-[22px] border border-[rgba(23,34,29,.08)] bg-[#fbf8f2]/80 px-3 shadow-[0_1px_2px_rgba(23,34,29,.04),0_12px_26px_rgba(23,34,29,.06)]">
             <Link href={userEmail ? "/dashboard" : "/"} className="group inline-flex items-center gap-3" aria-label="Scopease home">
