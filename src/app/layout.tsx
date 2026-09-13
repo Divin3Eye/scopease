@@ -61,7 +61,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
         {!userEmail && <div className="bg-carbon px-6 py-2.5 text-center text-[13px] font-medium text-white">
           <span className="mr-3">Keep scope clear. Keep every approved dollar.</span>
           <Link
-            href="/login"
+            href="/signup"
             className="inline-flex items-center gap-1 rounded-full border border-white/40 px-3.5 py-1 text-[13px] text-white transition hover:bg-white hover:text-carbon"
           >
             Claim lifetime <span aria-hidden>→</span>
@@ -144,7 +144,12 @@ export default async function RootLayout({ children }: { children: React.ReactNo
                 </li>}
                 {!userEmail && <li>
                   <Link className="text-fog transition hover:text-iris-pulse" href="/login">
-                    Login
+                    Log in
+                  </Link>
+                </li>}
+                {!userEmail && <li>
+                  <Link className="text-fog transition hover:text-iris-pulse" href="/signup">
+                    Create account
                   </Link>
                 </li>}
               </ul>

@@ -2,6 +2,7 @@ import { isSupabaseConfigured, setupHint, supabaseServer } from "@/lib/supabase"
 import { fmtUSD, PLAN_LABELS, PROJECT_SELECT, type Plan, type Project } from "@/lib/types";
 import { Card, EmptyState, Notice, StatusPill } from "@/components/ui";
 import DismissibleNotice from "@/components/dismissible-notice";
+import SetPasswordCard from "@/components/set-password-card";
 import {
   ArrowRight,
   CheckCircle2,
@@ -76,6 +77,8 @@ export default async function Dashboard() {
           <strong>Starter plan:</strong> one active project. Archive a project before starting another.
         </DismissibleNotice>
       )}
+
+      <SetPasswordCard />
 
       {list.length === 0 ? (
         <div className="rounded-[28px]">

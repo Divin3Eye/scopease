@@ -15,9 +15,11 @@ export default async function ScopeApproval({ params }: { params: Promise<{ toke
   const invite = await entitledInvite(token);
   if (!invite) return <Notice tone="error">This approval invitation is invalid, expired, used, or revoked.</Notice>;
   const user = await currentUser();
-  const loginHref = `/login?next=/a/${encodeURIComponent(token)}&email=${encodeURIComponent(invite.intended_email)}&context=approval`;
-  if (!user) return <ApprovalOnboarding email={invite.intended_email} loginHref={loginHref} />;
-  if (!user.email_confirmed_at) return <ApprovalOnboarding email={invite.intended_email} loginHref={loginHref} needsVerification />;
+  const next = `/a/${encodeURIComponent(token)}`;
+  const loginHref = `/login?next=${encodeURIComponent(next)}&email=${encodeURIComponent(invite.intended_email)}&context=approval`;
+  const signupHref = `/signup?next=${encodeURIComponent(next)}&email=${encodeURIComponent(invite.intended_email)}&context=approval`;
+  if (!user) return <ApprovalOnboarding email={invite.intended_email} loginHref={loginHref} signupHref={signupHref} />;
+  if (!user.email_confirmed_at) return <ApprovalOnboarding email={invite.intended_email} loginHref={loginHref} signupHref={signupHref} needsVerification />;
   if (!sameEmail(user.email, invite.intended_email)) return <Notice tone="error">This approval invitation is assigned to a different client account.</Notice>;
   const { data: p } = await supabaseAdmin().from("projects").select("id, client_name, base_price_usd, revisions_included, scope_text, scope_approved_at").eq("id", invite.project_id).single();
   if (!p) return <Notice tone="error">This approval is no longer available.</Notice>;
@@ -29,10 +31,12 @@ export default async function ScopeApproval({ params }: { params: Promise<{ toke
 function ApprovalOnboarding({
   email,
   loginHref,
+  signupHref,
   needsVerification = false,
 }: {
   email: string;
   loginHref: string;
+  signupHref: string;
   needsVerification?: boolean;
 }) {
   return (
@@ -53,7 +57,13 @@ function ApprovalOnboarding({
           className="inline-flex w-full cursor-pointer items-center justify-center rounded-xl bg-zinc-950 px-4 py-3 text-sm font-semibold text-white transition hover:bg-zinc-800"
           href={loginHref}
         >
-          Continue to approval
+          Log in and continue
+        </Link>
+        <Link
+          className="inline-flex w-full cursor-pointer items-center justify-center rounded-xl border border-zinc-200 px-4 py-3 text-sm font-semibold text-zinc-950 transition hover:border-zinc-950"
+          href={signupHref}
+        >
+          Create client account
         </Link>
       </Card>
       {needsVerification ? (
