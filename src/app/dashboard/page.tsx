@@ -1,8 +1,7 @@
 import { isSupabaseConfigured, setupHint, supabaseServer } from "@/lib/supabase";
-import { fmtUSD, PLAN_LABELS, PROJECT_SELECT, type Plan, type Project } from "@/lib/types";
+import { fmtUSD, PROJECT_SELECT, type Plan, type Project } from "@/lib/types";
 import { Card, EmptyState, Notice, StatusPill } from "@/components/ui";
 import DismissibleNotice from "@/components/dismissible-notice";
-import SetPasswordCard from "@/components/set-password-card";
 import {
   ArrowRight,
   CheckCircle2,
@@ -37,7 +36,7 @@ export default async function Dashboard() {
   if (!isSupabaseConfigured()) {
     return (
       <div className="mx-auto max-w-6xl space-y-4">
-        <DashboardHeader count={0} plan="free" />
+        <DashboardHeader count={0} />
         <Notice tone="warn">{setupHint}</Notice>
       </div>
     );
@@ -64,7 +63,7 @@ export default async function Dashboard() {
 
   return (
     <div className="mx-auto max-w-6xl space-y-6 pb-10">
-      <DashboardHeader count={live.length} plan={plan} />
+      <DashboardHeader count={live.length} />
 
       <section className="grid gap-3 sm:grid-cols-3" aria-label="Workspace summary">
         <Summary label="Live projects" value={String(live.length)} detail={live.length ? "Active files" : "Ready to start"} tone="blue" />
@@ -78,7 +77,13 @@ export default async function Dashboard() {
         </DismissibleNotice>
       )}
 
-      <SetPasswordCard />
+      <DismissibleNotice className="border-[#c7d2ff] bg-[#eef2ff] text-[#2447c9]" buttonClassName="text-[#2447c9] hover:bg-white/60">
+        <strong>Want faster login?</strong>{" "}
+        <Link href="/account/settings" className="font-semibold underline-offset-4 hover:underline">
+          Set a password in account settings
+        </Link>
+        .
+      </DismissibleNotice>
 
       {list.length === 0 ? (
         <div className="rounded-[28px]">
@@ -138,26 +143,19 @@ export default async function Dashboard() {
   );
 }
 
-function DashboardHeader({ count, plan }: { count: number; plan: Plan }) {
+function DashboardHeader({ count }: { count: number }) {
   return (
     <header className="relative overflow-hidden rounded-[32px] border border-[rgba(23,34,29,.09)] bg-[#fbf8f2] p-6 shadow-[0_4px_10px_rgba(23,34,29,.05),0_26px_64px_rgba(23,34,29,.11)] sm:p-8">
       <div className="absolute inset-0 opacity-60 [background-image:linear-gradient(rgba(49,92,255,.08)_1px,transparent_1px),linear-gradient(90deg,rgba(49,92,255,.08)_1px,transparent_1px)] [background-size:32px_32px]" aria-hidden />
       <div className="relative flex flex-wrap items-end justify-between gap-5">
         <div>
-          <p className="inline-flex items-center gap-2 rounded-full border border-[rgba(23,34,29,.16)] bg-[#fbf8f2]/85 px-3 py-1.5 text-xs font-semibold uppercase text-[#4d5650]">
-            <span className="h-2 w-2 rounded-full bg-[#315cff]" />
-            Workspace
-          </p>
-          <h1 className="mt-4 max-w-2xl text-4xl font-semibold leading-tight text-[#17221d] sm:text-5xl">Your project file is ready.</h1>
+          <h1 className="max-w-2xl text-4xl font-semibold leading-tight text-[#17221d] sm:text-5xl">Your project file is ready.</h1>
           <p className="mt-3 max-w-xl text-sm leading-6 text-[#4d5650]">
             {count ? `${count} live project${count === 1 ? "" : "s"}. Keep each scope, approval, change, message, and invoice in one calm record.` : "Turn a new brief into an approved, invoice-ready commitment."}
           </p>
         </div>
-        <div className="flex flex-col items-stretch gap-3 sm:items-end">
-          <span className="rounded-full border border-[rgba(23,34,29,.16)] bg-white/70 px-4 py-2 text-sm font-semibold text-[#17221d]">
-            {PLAN_LABELS[plan]} workspace
-          </span>
-          <Link href="/projects/new" className="inline-flex min-h-12 cursor-pointer items-center justify-center gap-2 rounded-xl bg-[#315cff] px-5 text-sm font-semibold text-white shadow-[0_10px_24px_rgba(49,92,255,.26)] transition hover:-translate-y-0.5 hover:bg-[#2447c9]">
+        <div className="flex items-end">
+          <Link href="/projects/new" className="inline-flex min-h-12 min-w-40 cursor-pointer items-center justify-center gap-2 rounded-xl bg-[#315cff] px-5 text-sm font-semibold text-white shadow-[0_10px_24px_rgba(49,92,255,.26)] transition hover:-translate-y-0.5 hover:bg-[#2447c9]">
             <Plus className="h-4 w-4" /> New project
           </Link>
         </div>

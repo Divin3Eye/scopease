@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { Inter, Source_Serif_4 } from "next/font/google";
 import "./globals.css";
 import { isSupabaseConfigured, supabaseServer } from "@/lib/supabase";
+import { Settings } from "lucide-react";
 import { SignOutButton } from "@/components/auth-buttons";
 import Link from "next/link";
 
@@ -90,6 +91,12 @@ export default async function RootLayout({ children }: { children: React.ReactNo
                   >
                     New project
                   </Link>
+                  <Link
+                    href="/account/settings"
+                    className="hidden rounded-lg px-3 py-1.5 text-obsidian-ink transition hover:bg-black/5 sm:inline-flex sm:items-center sm:gap-1.5"
+                  >
+                    <Settings className="h-3.5 w-3.5" /> Account
+                  </Link>
                   <span
                     className="hidden max-w-40 truncate px-2 text-xs text-fog md:inline"
                     title={userEmail}
@@ -114,72 +121,76 @@ export default async function RootLayout({ children }: { children: React.ReactNo
         <main id="main" className="mx-auto w-full max-w-6xl px-4 py-8 md:py-12">
           {children}
         </main>
-        <footer className="border-t border-obsidian-ink/10 bg-canvas">
-          <div className="dot-wash h-16 w-full" aria-hidden />
-          <div className="mx-auto grid w-full max-w-6xl gap-8 px-4 pb-10 pt-2 sm:grid-cols-2 md:grid-cols-4">
+        <footer className="border-t border-obsidian-ink/10 bg-[#101613] text-white">
+          <div className="mx-auto grid w-full max-w-6xl gap-8 px-4 py-10 sm:grid-cols-2 md:grid-cols-[1.4fr_0.8fr_0.8fr_1fr]">
             <div>
-              <p className="flex items-center gap-2 text-base font-bold tracking-tight text-obsidian-ink">
-                <span aria-hidden className="h-2 w-2 rounded-full bg-obsidian-ink" />
+              <p className="flex items-center gap-2 text-base font-bold tracking-tight text-white">
+                <span aria-hidden className="h-2 w-2 rounded-full bg-white" />
                 scopease
               </p>
-              <p className="mt-2 max-w-xs text-sm text-fog">
-                Lock scope. Price every extra. Invoice approved work only.
+              <p className="mt-3 max-w-sm text-sm leading-6 text-white/65">
+                A calm project file for approvals, changes, messages, invoices, and proof records.
               </p>
             </div>
             <nav aria-label="Product">
-              <p className="text-sm font-bold text-obsidian-ink">Product</p>
+              <p className="text-sm font-bold text-white">Product</p>
               <ul className="mt-2.5 space-y-2.5 text-sm">
                 {userEmail && <li>
-                  <Link className="text-fog transition hover:text-iris-pulse" href="/dashboard">
+                  <Link className="text-white/65 transition hover:text-white" href="/dashboard">
                     Dashboard
                   </Link>
                 </li>}
                 {userEmail && <li>
                   <Link
-                    className="text-fog transition hover:text-iris-pulse"
+                    className="text-white/65 transition hover:text-white"
                     href="/projects/new"
                   >
                     New project
                   </Link>
                 </li>}
+                {userEmail && <li>
+                  <Link className="text-white/65 transition hover:text-white" href="/account/settings">
+                    Account settings
+                  </Link>
+                </li>}
                 {!userEmail && <li>
-                  <Link className="text-fog transition hover:text-iris-pulse" href="/login">
+                  <Link className="text-white/65 transition hover:text-white" href="/login">
                     Log in
                   </Link>
                 </li>}
                 {!userEmail && <li>
-                  <Link className="text-fog transition hover:text-iris-pulse" href="/signup">
+                  <Link className="text-white/65 transition hover:text-white" href="/signup">
                     Create account
                   </Link>
                 </li>}
               </ul>
             </nav>
             <nav aria-label="Company">
-              <p className="text-sm font-bold text-obsidian-ink">Company</p>
+              <p className="text-sm font-bold text-white">Company</p>
               <ul className="mt-2.5 space-y-2.5 text-sm">
                 <li>
-                  <Link className="text-fog transition hover:text-iris-pulse" href="/">
+                  <Link className="text-white/65 transition hover:text-white" href="/">
                     Home
                   </Link>
                 </li>
                 <li>
-                  <Link className="text-fog transition hover:text-iris-pulse" href="/dashboard">
+                  <Link className="text-white/65 transition hover:text-white" href="/dashboard">
                     Pricing
                   </Link>
                 </li>
               </ul>
             </nav>
             <div>
-              <p className="text-sm font-bold text-obsidian-ink">Phase 1 notes</p>
-              <p className="mt-2.5 text-sm text-fog">
-                USD-only · Razorpay stubbed · 1 active project on Free
+              <p className="text-sm font-bold text-white">Trust note</p>
+              <p className="mt-2.5 text-sm leading-6 text-white/65">
+                Scopease records agreements and payment status. It does not replace escrow or a contract.
               </p>
             </div>
           </div>
-          <div className="border-t border-obsidian-ink/10">
-            <div className="mx-auto flex w-full max-w-6xl flex-col gap-1 px-4 py-4 text-xs text-fog sm:flex-row sm:items-center sm:justify-between">
-              <p>© {new Date().getFullYear()} Scopease — scope locked, money kept.</p>
-              <p>Starter: 1 active project · USD-only in Phase 1</p>
+          <div className="border-t border-white/10">
+            <div className="mx-auto flex w-full max-w-6xl flex-col gap-1 px-4 py-4 text-xs text-white/50 sm:flex-row sm:items-center sm:justify-between">
+              <p>© {new Date().getFullYear()} Scopease.</p>
+              <p>Built for scope clarity, not payment guarantees.</p>
             </div>
           </div>
         </footer>
