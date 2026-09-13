@@ -58,15 +58,6 @@ export default async function RootLayout({ children }: { children: React.ReactNo
         >
           Skip to content
         </a>
-        {!userEmail && <div className="bg-carbon px-6 py-2.5 text-center text-[13px] font-medium text-white">
-          <span className="mr-3">Keep scope clear. Keep every approved dollar.</span>
-          <Link
-            href="/signup"
-            className="inline-flex items-center gap-1 rounded-full border border-white/40 px-3.5 py-1 text-[13px] text-white transition hover:bg-white hover:text-carbon"
-          >
-            Claim lifetime <span aria-hidden>→</span>
-          </Link>
-        </div>}
         <header className="sticky top-0 z-40 border-b border-[rgba(23,34,29,.08)] bg-[#f4f0e8]/90 px-3 py-2 backdrop-blur-xl">
           <div className="mx-auto flex h-14 w-full max-w-6xl items-center justify-between rounded-[22px] border border-[rgba(23,34,29,.08)] bg-[#fbf8f2]/80 px-3 shadow-[0_1px_2px_rgba(23,34,29,.04),0_12px_26px_rgba(23,34,29,.06)]">
             <Link href={userEmail ? "/dashboard" : "/"} className="group inline-flex items-center gap-3" aria-label="Scopease home">
