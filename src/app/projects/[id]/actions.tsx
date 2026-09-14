@@ -144,16 +144,6 @@ export default function ProjectActions({
           >
             {busy === "revision" ? "Logging…" : "+ Log revision used"}
           </button>
-          <button
-            disabled={busy !== null}
-            className="rounded-xl border border-zinc-200 px-3 py-1.5 text-sm text-zinc-700 transition hover:bg-zinc-50 disabled:opacity-60"
-            onClick={() => {
-              const confirmed = window.confirm("Move this project to trash? It will disappear from your normal dashboard, but Scopease will keep the record for proof and safety.");
-              if (confirmed) call("archive", `/api/projects/${p.id}/archive`, { method: "POST" });
-            }}
-          >
-            {busy === "archive" ? "Moving…" : "Move to trash"}
-          </button>
         </div>
       </Card>
 
@@ -393,6 +383,29 @@ export default function ProjectActions({
         </a>
         <p className="mt-2 text-xs text-zinc-500">Scopease records agreements and payment status; it does not guarantee payment or replace a contract or escrow.</p>
       </Card>
+
+      {!p.archived && (
+        <Card className="border-red-200 bg-red-50/70">
+          <div className="flex flex-wrap items-center justify-between gap-4">
+            <div>
+              <h2 className="font-semibold text-red-950">Move project to bin</h2>
+              <p className="mt-1 max-w-2xl text-sm leading-6 text-red-800">
+                This hides the project from your normal dashboard, but Scopease keeps the retained record for proof, invoices, messages, and safety.
+              </p>
+            </div>
+            <button
+              disabled={busy !== null}
+              className="rounded-xl border border-red-300 bg-white px-4 py-2 text-sm font-semibold text-red-700 transition hover:bg-red-100 disabled:cursor-not-allowed disabled:opacity-60"
+              onClick={() => {
+                const confirmed = window.confirm("Move this project to the bin? It will disappear from your normal dashboard, but Scopease will keep the retained record for proof and safety.");
+                if (confirmed) call("archive", `/api/projects/${p.id}/archive`, { method: "POST" });
+              }}
+            >
+              {busy === "archive" ? "Moving…" : "Move to bin"}
+            </button>
+          </div>
+        </Card>
+      )}
     </div>
   );
 }
