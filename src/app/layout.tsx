@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { Inter, Source_Serif_4 } from "next/font/google";
 import "./globals.css";
 import AccountNav from "@/components/account-nav";
+import FooterStartLinks from "@/components/footer-start-links";
 import { isSupabaseConfigured, supabaseServer } from "@/lib/supabase";
 import Link from "next/link";
 
@@ -107,10 +108,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
             </nav>
             <nav aria-label="Start">
               <p className="text-sm font-bold text-white">Start</p>
-              <ul className="mt-2.5 space-y-2.5 text-sm">
-                <li><Link className="text-white/65 transition hover:text-white" href="/signup">Protect a project</Link></li>
-                <li><Link className="text-white/65 transition hover:text-white" href="/login">Log in</Link></li>
-              </ul>
+              <FooterStartLinks initialUserEmail={userEmail} />
             </nav>
           </div>
           <div className="border-t border-white/10">
