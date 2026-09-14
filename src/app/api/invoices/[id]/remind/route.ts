@@ -12,6 +12,17 @@ export async function POST(_req: Request, { params }: { params: Promise<{ id: st
   const { data: project } = await sb.from("projects").select("client_email, client_name").eq("id", invoice.project_id).eq("owner_id", user.id).single();
   if (!project) return NextResponse.json({ error: "Invoice not found." }, { status: 404 });
   if (invoice.status === "Paid") return NextResponse.json({ error: "This invoice is already marked paid." }, { status: 400 });
-  const result = await sendEmail({ to: project.client_email, subject: `Payment reminder for ${invoice.number}`, text: `Hi ${project.client_name},\n\n${invoiceReminderCopy(`${process.env.NEXT_PUBLIC_APP_URL}/invoices/${id}`, invoice.number, Number(invoice.total_usd))}\n\nScopease records payment status but does not guarantee payment.` });
+  const invoiceUrl = `${process.env.NEXT_PUBLIC_APP_URL}/invoices/${id}`;
+  const result = await sendEmail({
+    to: project.client_email,
+    subject: `Payment reminder for ${invoice.number}`,
+    text: `Hi ${project.client_name},
+
+${invoiceReminderCopy(invoiceUrl, invoice.number, Number(invoice.total_usd))}
+
+If you already paid, you can reply to the freelancer with the payment reference.`,
+    ctaUrl: invoiceUrl,
+    ctaLabel: "Review invoice",
+  });
   return NextResponse.json({ message: result.sent ? "Payment reminder sent." : "Reminder copy is ready. Configure Resend to send it by email.", email_sent: result.sent });
 }

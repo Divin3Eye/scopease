@@ -24,7 +24,25 @@ export async function POST(req: Request, { params }: { params: Promise<{ id: str
   const { error } = await sb.rpc("requote_change", { p_change_id: id, p_title: title, p_description: description, p_cost: cost, p_days: days, p_token: token, p_expires_at: expiresAt.toISOString() });
   const response = rpcError(error); if (response) return response;
   const { data: project } = await sb.from("projects").select("client_email, client_name").eq("id", existing.project_id).single();
-  if (project) await sendEmail({ to: project.client_email, subject: `Updated change order ready for review — ${title}`, text: `Hi ${project.client_name},\n\nThe updated change order is ready: ${changeLink(token)}\n\nSign in or create your client account, verify your email, and approve or decline it.` });
-  return NextResponse.json({ message: "Re-quoted — new link valid 14 days.", url: changeLink(token) });
+  const url = changeLink(token);
+  if (project) await sendEmail({
+    to: project.client_email,
+    subject: `Updated change order ready: ${title}`,
+    text: `Hi ${project.client_name},
+
+The change order quote has been updated in Scopease.
+
+Change: ${title}
+Updated extra cost: ${cost.toFixed(2)} INR
+Updated extra time: ${days} day${days === 1 ? "" : "s"}
+
+Review the updated quote here:
+${url}
+
+Please use this same email address when you sign in or create your client account. You can approve it if the change looks right, or decline it if it still needs adjustment.`,
+    ctaUrl: url,
+    ctaLabel: "Review updated quote",
+  });
+  return NextResponse.json({ message: "Re-quoted — new link valid 14 days.", url });
  } catch (error) { return apiError(error); }
 }

@@ -25,13 +25,22 @@ export async function POST(_req: Request, { params }: { params: Promise<{ id: st
   await sb.from("projects").update({ status: "Awaiting Approval" }).eq("id", id);
   await audit("invite_created", invite, user.id);
   const url = `${process.env.NEXT_PUBLIC_APP_URL}/a/${token}`;
-  const emailSubject = `Please approve your project scope — ${p.client_name}`;
-  const emailBody = `Hi ${p.client_name},\n\nI’ve sent your project scope for review: ${url}\n\nPlease sign in or create your client account, verify your email, and then approve the scope. Anything after approval will be quoted separately.\n\nThanks!`;
-  const { sent: emailSent } = await sendEmail({ to: p.client_email, subject: emailSubject, text: emailBody });
+  const emailSubject = "Reminder: your project scope is waiting for approval";
+  const emailBody = `Hi ${p.client_name},
+
+Your project scope is ready for review in Scopease.
+
+Review the scope here:
+${url}
+
+For security, please use this same email address when you sign in or create your client account. Once you approve the scope, anything new after that should be quoted separately.
+
+If you were not expecting this project, you can ignore this email and ask the freelancer for a fresh link.`;
+  const { sent: emailSent } = await sendEmail({ to: p.client_email, subject: emailSubject, text: emailBody, ctaUrl: url, ctaLabel: "Review scope" });
   return NextResponse.json({
     message: emailSent ? "Nudge emailed — the client must sign in and verify their email before acting." : "Nudge ready — send the prepared message below. Set RESEND_API_KEY and RESEND_FROM_EMAIL to send automatically.",
     url,
-    whatsapp: `https://wa.me/?text=${encodeURIComponent(`Hi ${p.client_name}! Quick nudge — I’ve sent your project scope for review. Please sign in or create your client account, verify your email, and approve it here: ${url}`)}`,
+    whatsapp: `https://wa.me/?text=${encodeURIComponent(`Hi ${p.client_name}, your project scope is ready for review in Scopease. Please use this email address to sign in or create your client account, then review it here: ${url}`)}`,
     email_subject: emailSubject,
     email_body: emailBody,
   });

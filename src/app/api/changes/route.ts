@@ -21,10 +21,28 @@ export async function POST(req: Request) {
   const response = rpcError(error); if (response) return response;
   if (data !== changeId) return NextResponse.json({ error: "Could not create the change order." }, { status: 400 });
   const { data: project } = await sb.from("projects").select("client_email, client_name").eq("id", b.project_id).single();
-  if (project) await sendEmail({ to: project.client_email, subject: `Change order ready for review — ${title}`, text: `Hi ${project.client_name},\n\nA change order is ready for review: ${changeLink(token)}\n\nSign in or create your client account, verify your email, and approve or decline it.` });
+  const url = changeLink(token);
+  if (project) await sendEmail({
+    to: project.client_email,
+    subject: `Change order ready: ${title}`,
+    text: `Hi ${project.client_name},
+
+A change order is ready for your review in Scopease.
+
+Change: ${title}
+Extra cost: ${cost.toFixed(2)} INR
+Extra time: ${days} day${days === 1 ? "" : "s"}
+
+Review it here:
+${url}
+
+Please use this same email address when you sign in or create your client account. You can approve it if the change looks right, or decline it if it needs another quote.`,
+    ctaUrl: url,
+    ctaLabel: "Review change order",
+  });
   return NextResponse.json({
     message: "Change order ready — share the link (WhatsApp button on project page).",
-    url: changeLink(token),
+    url,
   });
  } catch (error) { return apiError(error); }
 }

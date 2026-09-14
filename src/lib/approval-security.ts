@@ -74,8 +74,10 @@ export async function createProjectApprovalInvitation(project: ProjectForInvite,
   const url = `${process.env.NEXT_PUBLIC_APP_URL}/a/${token}`;
   const { sent } = await sendEmail({
     to: project.client_email,
-    subject: `Please approve your project scope — ${project.client_name}`,
-    text: `Hi ${project.client_name},\n\nA Scopease project was created for you and needs your approval before work continues.\n\nReview it here: ${url}\n\nPlease sign in or create your client account with this email address, verify your email, and approve the scope if everything looks correct.\n\nIf you were not expecting this project, you can ignore this email.`,
+    subject: "Your project scope is ready for approval",
+    text: `Hi ${project.client_name},\n\nA project scope was created for you in Scopease and needs your approval before work continues.\n\nReview the scope here:\n${url}\n\nFor security, use this same email address when you sign in or create your client account. If the scope looks correct, approve it. If something feels off, you can leave it alone and ask the freelancer for a fresh link.\n\nIf you were not expecting this project, you can ignore this email.`,
+    ctaUrl: url,
+    ctaLabel: "Review scope",
   });
 
   return { url, sent, expiresAt };
