@@ -8,7 +8,9 @@ type RazorpayWebhookPayload = {
     payment_link?: {
       entity?: {
         notes?: {
+          kind?: string;
           invoice_id?: string;
+          user_id?: string;
         };
       };
     };
@@ -31,10 +33,16 @@ export async function POST(req: Request) {
   const event = JSON.parse(body) as RazorpayWebhookPayload;
   if (event.event !== "payment_link.paid") return NextResponse.json({ received: true });
 
-  const invoiceId = event.payload?.payment_link?.entity?.notes?.invoice_id;
-  if (!invoiceId) return NextResponse.json({ error: "Missing invoice id" }, { status: 400 });
-
+  const notes = event.payload?.payment_link?.entity?.notes;
   const sb = supabaseAdmin();
+  if (notes?.kind === "pro_upgrade") {
+    if (!notes.user_id) return NextResponse.json({ error: "Missing user id" }, { status: 400 });
+    await sb.from("profiles").update({ plan: "pro" }).eq("id", notes.user_id);
+    return NextResponse.json({ received: true });
+  }
+
+  const invoiceId = notes?.invoice_id;
+  if (!invoiceId) return NextResponse.json({ error: "Missing invoice id" }, { status: 400 });
   const paidBy = event.payload?.payment?.entity?.email ?? event.payload?.payment?.entity?.id ?? "Razorpay";
   const paidAt = new Date().toISOString();
   const { data: invoice, error: invoiceError } = await sb

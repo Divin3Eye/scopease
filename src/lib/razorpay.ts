@@ -6,12 +6,12 @@ type RazorpayCustomer = {
 };
 
 type CreatePaymentLinkInput = {
-  invoiceId: string;
-  invoiceNumber: string;
+  referenceId: string;
   amount: number;
   customer: RazorpayCustomer;
   description: string;
   callbackUrl: string;
+  notes?: Record<string, string>;
 };
 
 type RazorpayPaymentLink = {
@@ -47,7 +47,7 @@ export async function createRazorpayPaymentLink(input: CreatePaymentLinkInput) {
       amount: Math.round(input.amount * 100),
       currency: config.currency,
       accept_partial: false,
-      reference_id: input.invoiceId,
+      reference_id: input.referenceId,
       description: input.description,
       customer: {
         name: input.customer.name ?? undefined,
@@ -61,9 +61,8 @@ export async function createRazorpayPaymentLink(input: CreatePaymentLinkInput) {
       callback_url: input.callbackUrl,
       callback_method: "get",
       notes: {
-        invoice_id: input.invoiceId,
-        invoice_number: input.invoiceNumber,
         source: "scopease",
+        ...input.notes,
       },
     }),
   });

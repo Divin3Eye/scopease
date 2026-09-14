@@ -1,6 +1,7 @@
 import { isSupabaseConfigured, setupHint, supabaseServer } from "@/lib/supabase";
 import { Notice } from "@/components/ui";
 import SetPasswordCard from "@/components/set-password-card";
+import UpgradeProButton from "@/components/upgrade-pro-button";
 import { fmtUSD, PLAN_LABELS, PROJECT_SELECT, type Plan, type Project } from "@/lib/types";
 import { redirect } from "next/navigation";
 import Link from "next/link";
@@ -44,9 +45,7 @@ export default async function AccountSettings() {
             </p>
           </div>
           {plan === "free" ? (
-            <Link href="mailto:hello@scopease.xyz?subject=Upgrade%20Scopease%20workspace" className="inline-flex min-h-11 cursor-pointer items-center rounded-xl bg-[#315cff] px-5 text-sm font-semibold text-white transition hover:bg-[#2447c9]">
-              Upgrade to Pro
-            </Link>
+            <UpgradeProButton />
           ) : (
             <span className="rounded-full border border-[#cfe2cf] bg-[#f0f7f0] px-3 py-1 text-sm font-semibold text-[#406b43]">
               Pro active

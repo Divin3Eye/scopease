@@ -32,12 +32,16 @@ export async function POST(_req: Request, { params }: { params: Promise<{ id: st
     if (!project) return NextResponse.json({ error: "Invoice not found." }, { status: 404 });
 
     const link = await createRazorpayPaymentLink({
-      invoiceId: invoice.id,
-      invoiceNumber: invoice.number,
+      referenceId: invoice.id,
       amount: Number(invoice.total_usd),
       customer: { name: project.client_name, email: project.client_email },
       description: `Scopease invoice ${invoice.number}`,
       callbackUrl: `${process.env.NEXT_PUBLIC_APP_URL}/invoices/${invoice.id}`,
+      notes: {
+        kind: "invoice",
+        invoice_id: invoice.id,
+        invoice_number: invoice.number,
+      },
     });
 
     const { error } = await sb.from("invoices").update({ razorpay_link: link.short_url }).eq("id", invoice.id);
