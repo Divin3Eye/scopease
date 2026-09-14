@@ -2,7 +2,9 @@ import { isSupabaseConfigured, setupHint, supabaseAdmin, supabaseServer } from "
 import { fmtUSD, PROJECT_SELECT, type Plan, type Project } from "@/lib/types";
 import { Card, EmptyState, Notice, StatusPill } from "@/components/ui";
 import DismissibleNotice from "@/components/dismissible-notice";
+import DashboardAnnouncements from "@/components/dashboard-announcements";
 import DashboardProjectList from "@/components/dashboard-project-list";
+import { isScopeaseAdmin } from "@/lib/admin";
 import {
   ArrowRight,
   CheckCircle2,
@@ -41,12 +43,15 @@ export default async function Dashboard() {
   } = await sb.auth.getUser();
   if (!user) redirect("/login");
 
-  const [{ data: projects }, { data: clientProjects }, { data: profile }] = await Promise.all([
+  const admin = supabaseAdmin();
+  const [{ data: projects }, { data: clientProjects }, { data: profile }, { data: notifications }, { data: dismissals }] = await Promise.all([
     sb.from("projects").select(PROJECT_SELECT).eq("owner_id", user.id).order("created_at", { ascending: false }),
     user.email
-      ? supabaseAdmin().from("projects").select(PROJECT_SELECT).eq("client_email", user.email).not("scope_approved_at", "is", null).order("created_at", { ascending: false })
+      ? admin.from("projects").select(PROJECT_SELECT).eq("client_email", user.email).not("scope_approved_at", "is", null).order("created_at", { ascending: false })
       : Promise.resolve({ data: [] }),
     sb.from("profiles").select("plan").eq("id", user.id).single(),
+    admin.from("dashboard_notifications").select("id, title, body, kind, created_at").eq("active", true).order("created_at", { ascending: false }).limit(5),
+    admin.from("dashboard_notification_dismissals").select("notification_id").eq("user_id", user.id),
   ]);
 
   const plan = (profile?.plan === "pro" ? "pro" : "free") satisfies Plan;
@@ -60,10 +65,14 @@ export default async function Dashboard() {
   const approved = live.filter((project) => ["Active", "Ready to Invoice", "Completed"].includes(project.status));
   const approvedValue = approved.reduce((sum, project) => sum + Number(project.base_price_usd), 0);
   const isStarter = plan !== "pro";
+  const dismissed = new Set((dismissals ?? []).map((item) => item.notification_id));
+  const visibleNotifications = (notifications ?? []).filter((item) => item.kind === "forever" || !dismissed.has(item.id));
+  const canCreateNotifications = isScopeaseAdmin(user.email);
 
   return (
     <div className="mx-auto max-w-6xl space-y-6 pb-10">
       <DashboardHeader count={live.length} />
+      <DashboardAnnouncements initial={visibleNotifications} canCreate={canCreateNotifications} />
 
       <section className="grid gap-3 sm:grid-cols-3" aria-label="Workspace summary">
         <Summary label="Live projects" value={String(live.length)} detail={live.length ? "Active files" : "Ready to start"} tone="blue" />
