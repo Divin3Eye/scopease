@@ -8,17 +8,23 @@ import { audit, currentUser, entitledInvite, sameEmail } from "@/lib/approval-se
 export async function POST(req: Request, { params }: { params: Promise<{ id: string }> }) {
   try {
     const { id } = await params; const body = await jsonBody(req);
-    const token = body.token;
-    if (typeof token !== "string") return NextResponse.json({ error: "Invalid client link." }, { status: 400 });
+    const token = typeof body.token === "string" ? body.token : null;
     const user = await currentUser();
     if (!user || !user.email_confirmed_at) return NextResponse.json({ error: "Sign in and verify your email before requesting changes." }, { status: 401 });
-    const invite = await entitledInvite(token);
-    if (!invite || invite.project_id !== id || !sameEmail(user.email, invite.intended_email)) return NextResponse.json({ error: "This invitation is not assigned to this account." }, { status: 403 });
+    const admin = supabaseAdmin();
+    const invite = token ? await entitledInvite(token) : null;
+    if (token && (!invite || invite.project_id !== id || !sameEmail(user.email, invite.intended_email))) return NextResponse.json({ error: "This invitation is not assigned to this account." }, { status: 403 });
+    if (!token) {
+      const { data: project } = await admin.from("projects").select("id").eq("id", id).eq("client_email", user.email).not("scope_approved_at", "is", null).maybeSingle();
+      if (!project) return NextResponse.json({ error: "This project is not assigned to this account." }, { status: 403 });
+    }
     const title = requiredText(body.title, "Request title", 300);
     const description = optionalText(body.description, "Request details", 10000) ?? "";
-    const { error } = await supabaseAdmin().rpc("create_client_change_request", { p_project_id: id, p_scope_token: token, p_title: title, p_description: description });
+    const { error } = token
+      ? await admin.rpc("create_client_change_request", { p_project_id: id, p_scope_token: token, p_title: title, p_description: description })
+      : await admin.from("change_requests").insert({ project_id: id, title, description, status: "Draft Quote", initiated_by: "client" });
     const response = rpcError(error); if (response) return response;
-    await audit("change_requested", invite, user.id, { title });
+    if (invite) await audit("change_requested", invite, user.id, { title });
     return NextResponse.json({ message: "Request sent. Your freelancer will add pricing and timing before you are asked to approve it." });
   } catch (error) { return apiError(error); }
 }

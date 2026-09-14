@@ -38,9 +38,9 @@ export default function SetPasswordCard() {
       <div className="flex flex-wrap items-start justify-between gap-4">
         <div>
           <p className="text-xs font-semibold uppercase text-[#81877f]">Account access</p>
-          <h2 className="mt-1 text-xl font-semibold text-[#17221d]">Set a password</h2>
+          <h2 className="mt-1 text-xl font-semibold text-[#17221d]">Password</h2>
           <p className="mt-1 max-w-xl text-sm leading-6 text-[#4d5650]">
-            If you joined with a magic link, add a password once so future dashboard logins are faster.
+            Add or update your password for faster dashboard login.
           </p>
         </div>
         <span className="flex h-10 w-10 items-center justify-center rounded-2xl bg-[#e4e9ff] text-[#2447c9]">

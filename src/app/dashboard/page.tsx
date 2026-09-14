@@ -1,4 +1,4 @@
-import { isSupabaseConfigured, setupHint, supabaseServer } from "@/lib/supabase";
+import { isSupabaseConfigured, setupHint, supabaseAdmin, supabaseServer } from "@/lib/supabase";
 import { fmtUSD, PROJECT_SELECT, type Plan, type Project } from "@/lib/types";
 import { Card, EmptyState, Notice, StatusPill } from "@/components/ui";
 import DismissibleNotice from "@/components/dismissible-notice";
@@ -40,13 +40,18 @@ export default async function Dashboard() {
   } = await sb.auth.getUser();
   if (!user) redirect("/login");
 
-  const [{ data: projects }, { data: profile }] = await Promise.all([
+  const [{ data: projects }, { data: clientProjects }, { data: profile }] = await Promise.all([
     sb.from("projects").select(PROJECT_SELECT).eq("owner_id", user.id).order("created_at", { ascending: false }),
+    user.email
+      ? supabaseAdmin().from("projects").select(PROJECT_SELECT).eq("client_email", user.email).not("scope_approved_at", "is", null).order("created_at", { ascending: false })
+      : Promise.resolve({ data: [] }),
     sb.from("profiles").select("plan").eq("id", user.id).single(),
   ]);
 
   const plan = (profile?.plan === "pro" ? "pro" : "free") satisfies Plan;
-  const list = (projects ?? []) as Project[];
+  const merged = new Map<string, Project>();
+  ([...(projects ?? []), ...(clientProjects ?? [])] as Project[]).forEach((project) => merged.set(project.id, project));
+  const list = [...merged.values()];
   const live = list.filter((project) => !project.archived);
   const needsAttention = live.filter((project) => project.status === "Draft" || project.status === "Awaiting Approval");
   const approved = live.filter((project) => ["Active", "Ready to Invoice", "Completed"].includes(project.status));
@@ -68,14 +73,6 @@ export default async function Dashboard() {
           <strong>Starter plan:</strong> one active project. Archive a project before starting another.
         </DismissibleNotice>
       )}
-
-      <DismissibleNotice className="border-[#c7d2ff] bg-[#eef2ff] text-[#2447c9]" buttonClassName="text-[#2447c9] hover:bg-white/60">
-        <strong>Want faster login?</strong>{" "}
-        <Link href="/account/settings" className="font-semibold underline-offset-4 hover:underline">
-          Set a password in account settings
-        </Link>
-        .
-      </DismissibleNotice>
 
       {list.length === 0 ? (
         <div className="rounded-[28px]">

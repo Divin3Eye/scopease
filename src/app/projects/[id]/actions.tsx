@@ -9,10 +9,12 @@ export default function ProjectActions({
   project: p,
   changes,
   invoices,
+  viewerRole = "freelancer",
 }: {
   project: Project;
   changes: ChangeRequest[];
   invoices: Invoice[];
+  viewerRole?: "freelancer" | "client";
 }) {
   const router = useRouter();
   const [msg, setMsg] = useState("");
@@ -65,6 +67,64 @@ export default function ProjectActions({
 
   const spin = (key: string) =>
     busy === key ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : null;
+
+  if (viewerRole === "client") {
+    return (
+      <div className="grid gap-6 xl:grid-cols-[minmax(0,1.15fr)_minmax(340px,0.85fr)] xl:items-start">
+        {msg && (
+          <Notice tone={msgTone === "success" ? "success" : msgTone === "error" ? "error" : "neutral"} className="xl:col-span-2">
+            {msg}
+          </Notice>
+        )}
+        <Card>
+          <h2 className="font-semibold text-zinc-950">Request a change</h2>
+          <p className="mt-1 text-sm text-zinc-500">Ask for extra work here. The freelancer adds price and timing before you approve it.</p>
+          <form
+            className="mt-3 grid gap-2 rounded-xl bg-zinc-50/70 p-3"
+            onSubmit={(e) => {
+              e.preventDefault();
+              call("client-change", `/api/client/projects/${p.id}/changes`, {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({ title: change.title, description: change.description }),
+              });
+            }}
+          >
+            <input className="rounded-xl border border-zinc-200 bg-white px-3 py-2 text-sm" placeholder="What do you need changed?" required value={change.title} onChange={(e) => setChange({ ...change, title: e.target.value })} />
+            <textarea className="min-h-24 rounded-xl border border-zinc-200 bg-white px-3 py-2 text-sm" placeholder="Add details so the freelancer can quote it clearly." value={change.description} onChange={(e) => setChange({ ...change, description: e.target.value })} />
+            <button disabled={busy === "client-change"} className="inline-flex cursor-pointer items-center justify-center gap-1.5 rounded-xl bg-zinc-950 px-4 py-2 text-sm font-semibold text-white transition hover:bg-zinc-800 disabled:cursor-not-allowed disabled:opacity-60">
+              {spin("client-change")} Send request
+            </button>
+          </form>
+          <div className="mt-3 space-y-2">
+            {changes.length === 0 ? (
+              <EmptyState title="No requests yet" body="Any extra work can start here, then the freelancer quotes it before approval." />
+            ) : changes.map((c) => (
+              <div key={c.id} className="rounded-xl border border-zinc-200 p-3 text-sm">
+                <div className="flex items-center justify-between gap-2"><strong className="text-zinc-950">{c.title}</strong><StatusPill status={c.status} /></div>
+                {c.description && <p className="mt-1 text-zinc-600">{c.description}</p>}
+                <p className="mt-1 text-zinc-600">{fmtUSD(c.extra_cost_usd)} · +{c.extra_days}d</p>
+              </div>
+            ))}
+          </div>
+        </Card>
+        <Card>
+          <h2 className="font-semibold text-zinc-950">Invoices ({invoices.length})</h2>
+          <div className="mt-3 space-y-2">
+            {invoices.length === 0 ? (
+              <EmptyState title="No invoices yet" body="Approved work invoices will appear here." />
+            ) : invoices.map((inv) => (
+              <a key={inv.id} href={`/invoices/${inv.id}`} className="block rounded-xl border border-zinc-200 p-3 text-sm transition hover:bg-zinc-50">
+                <strong className="text-zinc-950">{inv.number}</strong>
+                <span className="text-zinc-500"> · {fmtUSD(inv.total_usd)} · </span>
+                <StatusPill status={inv.status} />
+              </a>
+            ))}
+          </div>
+        </Card>
+      </div>
+    );
+  }
 
   return (
     <div className="space-y-6">

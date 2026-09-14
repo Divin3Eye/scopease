@@ -35,11 +35,24 @@ export default async function AccountSettings() {
         </p>
       </header>
       <section className="rounded-[24px] border border-[rgba(23,34,29,.09)] bg-[#f4f0e8] p-5">
-        <p className="text-xs font-semibold uppercase text-[#81877f]">Subscription</p>
-        <h2 className="mt-1 text-xl font-semibold text-[#17221d]">{PLAN_LABELS[plan]} workspace</h2>
-        <p className="mt-1 text-sm leading-6 text-[#4d5650]">
-          {plan === "pro" ? "Unlimited active projects are enabled for this account." : "Starter includes one active project. Archive one before starting another."}
-        </p>
+        <div className="flex flex-wrap items-center justify-between gap-4">
+          <div>
+            <p className="text-xs font-semibold uppercase text-[#81877f]">Subscription</p>
+            <h2 className="mt-1 text-xl font-semibold text-[#17221d]">{PLAN_LABELS[plan]} workspace</h2>
+            <p className="mt-1 text-sm leading-6 text-[#4d5650]">
+              {plan === "pro" ? "Unlimited active projects are enabled for this account." : "Starter includes one active project. Archive one before starting another."}
+            </p>
+          </div>
+          {plan === "free" ? (
+            <Link href="mailto:hello@scopease.xyz?subject=Upgrade%20Scopease%20workspace" className="inline-flex min-h-11 cursor-pointer items-center rounded-xl bg-[#315cff] px-5 text-sm font-semibold text-white transition hover:bg-[#2447c9]">
+              Upgrade to Pro
+            </Link>
+          ) : (
+            <span className="rounded-full border border-[#cfe2cf] bg-[#f0f7f0] px-3 py-1 text-sm font-semibold text-[#406b43]">
+              Pro active
+            </span>
+          )}
+        </div>
       </section>
       <section className="rounded-[24px] border border-[rgba(23,34,29,.09)] bg-[#fbf8f2] p-5">
         <div className="flex flex-wrap items-start justify-between gap-3">

@@ -1,4 +1,4 @@
-import { isSupabaseConfigured, setupHint, supabaseServer } from "@/lib/supabase";
+import { isSupabaseConfigured, setupHint, supabaseAdmin, supabaseServer } from "@/lib/supabase";
 import { fmtUSD, PROJECT_SELECT, type ChangeRequest, type Invoice, type Project } from "@/lib/types";
 import { Card, Notice, StatusPill } from "@/components/ui";
 import ProjectMessages from "@/components/project-messages";
@@ -24,16 +24,24 @@ export default async function ProjectDetail({
   } = await sb.auth.getUser();
   if (!user) redirect("/login");
 
-  const { data: project } = await sb.from("projects").select(PROJECT_SELECT).eq("id", id).single();
+  let viewerRole: "freelancer" | "client" = "freelancer";
+  let db = sb;
+  let { data: project } = await sb.from("projects").select(PROJECT_SELECT).eq("id", id).eq("owner_id", user.id).maybeSingle();
+  if (!project && user.email) {
+    db = supabaseAdmin();
+    const clientResult = await db.from("projects").select(PROJECT_SELECT).eq("id", id).eq("client_email", user.email).not("scope_approved_at", "is", null).maybeSingle();
+    project = clientResult.data;
+    if (project) viewerRole = "client";
+  }
   if (!project) return <Notice tone="error">Project not found.</Notice>;
 
   const p = project as Project;
   const [{ data: changes }, { data: invoices }, { data: proofSnapshots }, { data: proofAudit }, { data: messages }] = await Promise.all([
-    sb.from("change_requests").select("id, project_id, title, description, extra_cost_usd, extra_days, status, decline_note, approval_token, approval_token_expires_at, decided_at, declined_at, initiated_by, created_at").eq("project_id", id).order("created_at"),
-    sb.from("invoices").select("id, project_id, number, subtotal_usd, tax_percent, total_usd, status, paid_at, paid_by, razorpay_link, created_at").eq("project_id", id).order("created_at", { ascending: false }),
-    sb.from("approval_snapshots").select("id, kind, amount_usd, approved_at, storage_path, change_request_id").eq("project_id", id).order("approved_at"),
-    sb.from("approval_audit_log").select("id, event_type, created_at, scope_version, change_order_version").eq("project_id", id).order("created_at", { ascending: false }),
-    sb.from("project_messages").select("id, author_role, author_name, body, created_at").eq("project_id", id).order("created_at"),
+    db.from("change_requests").select("id, project_id, title, description, extra_cost_usd, extra_days, status, decline_note, approval_token, approval_token_expires_at, decided_at, declined_at, initiated_by, created_at").eq("project_id", id).order("created_at"),
+    db.from("invoices").select("id, project_id, number, subtotal_usd, tax_percent, total_usd, status, paid_at, paid_by, razorpay_link, created_at").eq("project_id", id).order("created_at", { ascending: false }),
+    db.from("approval_snapshots").select("id, kind, amount_usd, approved_at, storage_path, change_request_id").eq("project_id", id).order("approved_at"),
+    db.from("approval_audit_log").select("id, event_type, created_at, scope_version, change_order_version").eq("project_id", id).order("created_at", { ascending: false }),
+    db.from("project_messages").select("id, author_role, author_name, body, created_at").eq("project_id", id).order("created_at"),
   ]);
 
   const projectChanges = (changes ?? []) as ChangeRequest[];
@@ -55,7 +63,7 @@ export default async function ProjectDetail({
         </Notice>
       )}
 
-      {overRevisions && (
+      {overRevisions && viewerRole === "freelancer" && (
         <Notice tone="warn">
           <strong>Revisions {p.revisions_used}/{p.revisions_included} exceeded.</strong> Log a change order so the extra work is priced before it expands.
         </Notice>
@@ -89,7 +97,7 @@ export default async function ProjectDetail({
         </aside>
       </section>
 
-      <ProjectActions project={p} changes={projectChanges} invoices={projectInvoices} />
+      <ProjectActions project={p} changes={projectChanges} invoices={projectInvoices} viewerRole={viewerRole} />
     </div>
   );
 }
