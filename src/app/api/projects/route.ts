@@ -35,9 +35,12 @@ export async function POST(req: Request) {
     id: data.id,
     message: invite.sent
       ? "Project created and 1 approval link has been sent to the client."
-      : "Project created and 1 approval link is ready. Email delivery is not configured yet.",
+      : invite.emailConfigured
+        ? "Project created and 1 approval link is ready, but email delivery failed. Copy the approval link while we show the delivery issue in logs."
+        : "Project created and 1 approval link is ready. Email delivery is not configured yet.",
     approval_url: invite.url,
     approval_email_sent: invite.sent,
+    approval_email_error: invite.emailError,
   });
   } catch (error) { return apiError(error); }
 }

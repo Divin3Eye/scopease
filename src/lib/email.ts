@@ -1,4 +1,8 @@
 type EmailInput = { to: string; subject: string; text: string; ctaUrl?: string; ctaLabel?: string };
+type EmailResult =
+  | { sent: true; configured: true }
+  | { sent: false; configured: false; error: "missing_config" }
+  | { sent: false; configured: true; error: string };
 
 export function invoiceReminderCopy(appUrl: string, invoiceNumber: string, total: number) {
   return `This is a calm reminder for invoice ${invoiceNumber} (${total.toFixed(2)} INR).\n\nYou can review the invoice here:\n${appUrl}\n\nScopease keeps the approval and invoice trail in one place so both sides can see what was agreed.`;
@@ -30,14 +34,25 @@ function renderHtmlEmail(input: EmailInput) {
 </html>`;
 }
 
-export async function sendEmail(input: EmailInput) {
+export async function sendEmail(input: EmailInput): Promise<EmailResult> {
   const apiKey = process.env.RESEND_API_KEY;
   const from = process.env.RESEND_FROM_EMAIL;
-  if (!apiKey || !from) return { sent: false, configured: false };
-  const response = await fetch("https://api.resend.com/emails", {
-    method: "POST",
-    headers: { Authorization: `Bearer ${apiKey}`, "Content-Type": "application/json" },
-    body: JSON.stringify({ from, to: input.to, subject: input.subject, text: input.text, html: renderHtmlEmail(input) }),
-  });
-  return { sent: response.ok, configured: true };
+  if (!apiKey || !from) return { sent: false, configured: false, error: "missing_config" };
+  try {
+    const response = await fetch("https://api.resend.com/emails", {
+      method: "POST",
+      headers: { Authorization: `Bearer ${apiKey}`, "Content-Type": "application/json" },
+      body: JSON.stringify({ from, to: input.to, subject: input.subject, text: input.text, html: renderHtmlEmail(input) }),
+    });
+    if (response.ok) return { sent: true, configured: true };
+
+    const body = await response.text();
+    const error = `Resend rejected the email with status ${response.status}: ${body.slice(0, 500)}`;
+    console.warn(error);
+    return { sent: false, configured: true, error };
+  } catch (error) {
+    const message = error instanceof Error ? error.message : "Unknown email delivery error";
+    console.warn(`Resend email delivery failed: ${message}`);
+    return { sent: false, configured: true, error: message };
+  }
 }

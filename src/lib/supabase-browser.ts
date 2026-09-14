@@ -27,6 +27,7 @@ export function createBrowser() {
 export function createLinkClient() {
   linkClient ??= createClient(url, anon, {
     auth: {
+      storageKey: "scopease-link-client",
       flowType: "implicit",
       persistSession: false,
       detectSessionInUrl: false,
