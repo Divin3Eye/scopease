@@ -62,7 +62,7 @@ export default async function ProjectDetail({
       )}
 
       <section className="grid gap-5 lg:grid-cols-[minmax(0,1.25fr)_minmax(320px,0.75fr)]">
-        <div>
+        <div className="space-y-5">
           <Card className="rounded-[24px] border-[rgba(23,34,29,.09)] bg-[#fbf8f2] p-5">
             <div className="flex flex-wrap items-start justify-between gap-3">
               <div>
@@ -80,6 +80,7 @@ export default async function ProjectDetail({
               {p.scope_approved_at ? `Approved ${new Date(p.scope_approved_at).toLocaleString()} with approval record saved.` : "Not yet approved."}
             </p>
           </Card>
+          <ProjectMessages projectId={p.id} initial={messages ?? []} />
         </div>
 
         <aside className="space-y-5">
@@ -89,7 +90,6 @@ export default async function ProjectDetail({
       </section>
 
       <ProjectActions project={p} changes={projectChanges} invoices={projectInvoices} />
-      <ProjectMessages projectId={p.id} initial={messages ?? []} />
     </div>
   );
 }
