@@ -3,11 +3,15 @@ import { apiError, rpcError } from "@/lib/api";
 import { supabaseAdmin } from "@/lib/supabase";
 import { jsonBody, optionalText } from "@/lib/validation";
 import { audit, currentUser, entitledInvite, sameEmail } from "@/lib/approval-security";
+import { secureMutation } from "@/lib/security";
 
 // POST /api/changes/[id]/decision { token, decision: Approved|Declined, decline_note? }
 // Approved -> timestamped billable item + saved approval record. Declined -> back to Draft Quote.
 export async function POST(req: Request, { params }: { params: Promise<{ id: string }> }) {
- try { const { id } = await params;
+ try {
+  const blocked = secureMutation(req, "changes:decision", 30);
+  if (blocked) return blocked;
+  const { id } = await params;
   const body = await jsonBody(req); const { token, decision } = body;
   const decline_note = optionalText(body.decline_note, "Decline note", 2000) ?? "";
   if (typeof token !== "string") return NextResponse.json({ error: "Invalid approval link." }, { status: 400 });

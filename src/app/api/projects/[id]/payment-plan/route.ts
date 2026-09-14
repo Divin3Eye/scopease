@@ -1,10 +1,13 @@
 import { NextResponse } from "next/server";
 import { apiError } from "@/lib/api";
 import { supabaseServer } from "@/lib/supabase";
+import { secureMutation } from "@/lib/security";
 import { jsonBody, money, optionalText } from "@/lib/validation";
 
 export async function PATCH(req: Request, { params }: { params: Promise<{ id: string }> }) {
   try {
+    const blocked = secureMutation(req, "projects:payment-plan", 30);
+    if (blocked) return blocked;
     const { id } = await params;
     const sb = await supabaseServer();
     const { data: { user } } = await sb.auth.getUser();

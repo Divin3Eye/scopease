@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { Button, Notice } from "@/components/ui";
 import { SendHorizonal } from "lucide-react";
 
@@ -8,7 +8,44 @@ type Message = { id: string; author_role: "freelancer" | "client"; author_name: 
 export default function ProjectMessages({ projectId, token, initial }: { projectId: string; token?: string; initial: Message[] }) {
   const [messages, setMessages] = useState(initial);
   const [body, setBody] = useState(""); const [status, setStatus] = useState(""); const [busy, setBusy] = useState(false);
-  async function send(event: React.FormEvent) { event.preventDefault(); setBusy(true); setStatus(""); try { const response = await fetch(`/api/projects/${projectId}/messages`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ body, token }) }); const data = await response.json(); if (!response.ok) { setStatus(data.error ?? "Unable to send message."); return; } setMessages((current) => [...current, data.message]); setBody(""); } finally { setBusy(false); } }
+  const messagesUrl = useMemo(() => `/api/projects/${projectId}/messages${token ? `?token=${encodeURIComponent(token)}` : ""}`, [projectId, token]);
+
+  useEffect(() => {
+    let alive = true;
+    async function refresh() {
+      const response = await fetch(messagesUrl, { cache: "no-store" });
+      const data = await response.json().catch(() => ({}));
+      if (alive && response.ok && Array.isArray(data.messages)) setMessages(data.messages);
+    }
+    const timer = window.setInterval(refresh, 2500);
+    refresh();
+    return () => {
+      alive = false;
+      window.clearInterval(timer);
+    };
+  }, [messagesUrl]);
+
+  async function send(event: React.FormEvent) {
+    event.preventDefault();
+    const sending = body.trim();
+    if (!sending) return;
+    const temp: Message = { id: `temp-${Date.now()}`, author_role: token ? "client" : "freelancer", author_name: "You", body: sending, created_at: new Date().toISOString() };
+    setMessages((current) => [...current, temp]);
+    setBody("");
+    setBusy(true);
+    setStatus("");
+    try {
+      const response = await fetch(`/api/projects/${projectId}/messages`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ body: sending, token }) });
+      const data = await response.json();
+      if (!response.ok) {
+        setMessages((current) => current.filter((message) => message.id !== temp.id));
+        setStatus(data.error ?? "Unable to send message.");
+        setBody(sending);
+        return;
+      }
+      setMessages((current) => current.map((message) => message.id === temp.id ? data.message : message));
+    } finally { setBusy(false); }
+  }
   return (
     <section className="rounded-[24px] border border-[rgba(23,34,29,.09)] bg-[#fbf8f2] p-5">
       <div className="flex items-start justify-between gap-4">

@@ -1,9 +1,12 @@
 import { NextResponse } from "next/server";
 import { createProjectApprovalInvitation, inviteExpiryDays } from "@/lib/approval-security";
 import { supabaseServer } from "@/lib/supabase";
+import { secureMutation } from "@/lib/security";
 
 // POST /api/projects/[id]/approve-link — (re)generate verified approval link
 export async function POST(req: Request, { params }: { params: Promise<{ id: string }> }) {
+  const blocked = secureMutation(req, "projects:approve-link", 20);
+  if (blocked) return blocked;
   const { id } = await params;
   const sb = await supabaseServer();
   const { data: { user } } = await sb.auth.getUser();

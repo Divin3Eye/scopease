@@ -2,11 +2,14 @@ import { NextResponse } from "next/server";
 import { apiError } from "@/lib/api";
 import { createProjectApprovalInvitation, inviteExpiryDays } from "@/lib/approval-security";
 import { supabaseServer } from "@/lib/supabase";
+import { secureMutation } from "@/lib/security";
 import { email, jsonBody, money, nonNegativeInteger, requiredText } from "@/lib/validation";
 
 // POST /api/projects — USD-only, Free = 1 active project
 export async function POST(req: Request) {
  try { const sb = await supabaseServer();
+  const blocked = secureMutation(req, "projects:create", 12);
+  if (blocked) return blocked;
   const { data: { user } } = await sb.auth.getUser();
   if (!user) return NextResponse.json({ error: "Login required" }, { status: 401 });
   await sb.from("profiles").upsert({ id: user.id, email: user.email });

@@ -1,8 +1,11 @@
 import { NextResponse } from "next/server";
 import { supabaseServer } from "@/lib/supabase";
+import { secureMutation } from "@/lib/security";
 
 // POST /api/projects/[id]/archive — soft-delete into trash and frees the Starter slot.
-export async function POST(_req: Request, { params }: { params: Promise<{ id: string }> }) {
+export async function POST(req: Request, { params }: { params: Promise<{ id: string }> }) {
+  const blocked = secureMutation(req, "projects:archive", 20);
+  if (blocked) return blocked;
   const { id } = await params;
   const sb = await supabaseServer();
   const { data: { user } } = await sb.auth.getUser();

@@ -4,10 +4,13 @@ import { supabaseServer } from "@/lib/supabase";
 import { changeLink, linkExpiryDays, signToken } from "@/lib/tokens";
 import { jsonBody, money, nonNegativeInteger, optionalText, requiredText } from "@/lib/validation";
 import { sendEmail } from "@/lib/email";
+import { secureMutation } from "@/lib/security";
 
 // POST /api/changes — log change request → quote USD+days → shareable link; project → Ready to Invoice only via invoice gen
 export async function POST(req: Request) {
  try {
+  const blocked = secureMutation(req, "changes:create", 20);
+  if (blocked) return blocked;
   const sb = await supabaseServer();
   const { data: { user } } = await sb.auth.getUser();
   if (!user) return NextResponse.json({ error: "Login required" }, { status: 401 });

@@ -2,11 +2,14 @@ import { NextResponse } from "next/server";
 import { apiError, rpcError } from "@/lib/api";
 import { supabaseServer } from "@/lib/supabase";
 import { jsonBody, tax } from "@/lib/validation";
+import { secureMutation } from "@/lib/security";
 
 // POST /api/invoices { project_id, tax_percent? } — one-click from scope + approved changes
 // Numbering INV-001… via DB sequence default. Project → Ready to Invoice.
 export async function POST(req: Request) {
  try {
+  const blocked = secureMutation(req, "invoices:create", 20);
+  if (blocked) return blocked;
   const sb = await supabaseServer();
   const { data: { user } } = await sb.auth.getUser();
   if (!user) return NextResponse.json({ error: "Login required" }, { status: 401 });

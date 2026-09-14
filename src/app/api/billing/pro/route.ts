@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { apiError } from "@/lib/api";
 import { createRazorpayPaymentLink } from "@/lib/razorpay";
 import { supabaseServer } from "@/lib/supabase";
+import { secureMutation } from "@/lib/security";
 
 const DEFAULT_PRO_PRICE_INR = 999;
 
@@ -10,8 +11,10 @@ function proPrice() {
   return Number.isFinite(value) && value > 0 ? value : DEFAULT_PRO_PRICE_INR;
 }
 
-export async function POST() {
+export async function POST(req: Request) {
   try {
+    const blocked = secureMutation(req, "billing:pro", 10);
+    if (blocked) return blocked;
     const sb = await supabaseServer();
     const {
       data: { user },

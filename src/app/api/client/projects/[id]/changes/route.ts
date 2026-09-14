@@ -3,10 +3,13 @@ import { apiError, rpcError } from "@/lib/api";
 import { supabaseAdmin } from "@/lib/supabase";
 import { jsonBody, optionalText, requiredText } from "@/lib/validation";
 import { audit, currentUser, entitledInvite, sameEmail } from "@/lib/approval-security";
+import { secureMutation } from "@/lib/security";
 
 // A client can submit a request from their signed scope link; it starts as a freelancer-quoted draft.
 export async function POST(req: Request, { params }: { params: Promise<{ id: string }> }) {
   try {
+    const blocked = secureMutation(req, "client:changes:create", 20);
+    if (blocked) return blocked;
     const { id } = await params; const body = await jsonBody(req);
     const token = typeof body.token === "string" ? body.token : null;
     const user = await currentUser();

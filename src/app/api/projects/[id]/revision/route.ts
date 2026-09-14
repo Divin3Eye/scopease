@@ -1,8 +1,11 @@
 import { NextResponse } from "next/server";
 import { supabaseServer } from "@/lib/supabase";
+import { secureMutation } from "@/lib/security";
 
 // POST /api/projects/[id]/revision — bump revisions_used; exceeding auto-suggests change order (UI banner)
-export async function POST(_req: Request, { params }: { params: Promise<{ id: string }> }) {
+export async function POST(req: Request, { params }: { params: Promise<{ id: string }> }) {
+  const blocked = secureMutation(req, "projects:revision", 30);
+  if (blocked) return blocked;
   const { id } = await params;
   const sb = await supabaseServer();
   const { data: { user } } = await sb.auth.getUser();

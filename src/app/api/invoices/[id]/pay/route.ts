@@ -2,10 +2,13 @@ import { NextResponse } from "next/server";
 import { apiError, rpcError } from "@/lib/api";
 import { supabaseServer } from "@/lib/supabase";
 import { jsonBody, optionalText } from "@/lib/validation";
+import { secureMutation } from "@/lib/security";
 
 // POST /api/invoices/[id]/pay { paid_by } — manual Mark as Paid, logs who + when. Project → Completed.
 export async function POST(req: Request, { params }: { params: Promise<{ id: string }> }) {
  try {
+  const blocked = secureMutation(req, "invoices:pay", 20);
+  if (blocked) return blocked;
   const { id } = await params;
   const sb = await supabaseServer();
   const { data: { user } } = await sb.auth.getUser();

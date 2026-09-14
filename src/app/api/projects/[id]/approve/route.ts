@@ -3,10 +3,14 @@ import { apiError, rpcError } from "@/lib/api";
 import { supabaseAdmin } from "@/lib/supabase";
 import { jsonBody } from "@/lib/validation";
 import { audit, currentUser, entitledInvite, sameEmail } from "@/lib/approval-security";
+import { secureMutation } from "@/lib/security";
 
 // POST /api/projects/[id]/approve { token } — public, client side, timestamp + frozen snapshot
 export async function POST(req: Request, { params }: { params: Promise<{ id: string }> }) {
- try { const { id } = await params;
+ try {
+  const blocked = secureMutation(req, "projects:approve", 30);
+  if (blocked) return blocked;
+  const { id } = await params;
   const { token } = await jsonBody(req);
   if (typeof token !== "string") return NextResponse.json({ error: "Invalid approval link." }, { status: 400 });
   const user = await currentUser();

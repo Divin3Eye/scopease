@@ -2,9 +2,12 @@ import { NextResponse } from "next/server";
 import { supabaseAdmin, supabaseServer } from "@/lib/supabase";
 import { audit, inviteExpiryDays, newInviteToken } from "@/lib/approval-security";
 import { sendEmail } from "@/lib/email";
+import { secureMutation } from "@/lib/security";
 
 // POST /api/projects/[id]/resend — rotate token and send a fresh nudge.
 export async function POST(req: Request, { params }: { params: Promise<{ id: string }> }) {
+  const blocked = secureMutation(req, "projects:resend", 10);
+  if (blocked) return blocked;
   const { id } = await params;
   const sb = await supabaseServer();
   const { data: { user } } = await sb.auth.getUser();

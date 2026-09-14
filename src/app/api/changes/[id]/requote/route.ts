@@ -4,11 +4,14 @@ import { supabaseServer } from "@/lib/supabase";
 import { changeLink, linkExpiryDays, signToken } from "@/lib/tokens";
 import { jsonBody, money, nonNegativeInteger, optionalText, requiredText } from "@/lib/validation";
 import { sendEmail } from "@/lib/email";
+import { secureMutation } from "@/lib/security";
 
 // POST /api/changes/[id]/requote { extra_cost_usd?, extra_days?, title?, description? }
 // Declined/Draft → fresh quote + fresh 14-day link
 export async function POST(req: Request, { params }: { params: Promise<{ id: string }> }) {
  try {
+  const blocked = secureMutation(req, "changes:requote", 20);
+  if (blocked) return blocked;
   const { id } = await params;
   const sb = await supabaseServer();
   const { data: { user } } = await sb.auth.getUser();

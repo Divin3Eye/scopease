@@ -2,9 +2,12 @@ import { NextResponse } from "next/server";
 import { apiError } from "@/lib/api";
 import { createRazorpayPaymentLink } from "@/lib/razorpay";
 import { supabaseServer } from "@/lib/supabase";
+import { secureMutation } from "@/lib/security";
 
-export async function POST(_req: Request, { params }: { params: Promise<{ id: string }> }) {
+export async function POST(req: Request, { params }: { params: Promise<{ id: string }> }) {
   try {
+    const blocked = secureMutation(req, "invoices:razorpay-link", 20);
+    if (blocked) return blocked;
     const { id } = await params;
     const sb = await supabaseServer();
     const {
