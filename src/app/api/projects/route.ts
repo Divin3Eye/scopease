@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 import { apiError } from "@/lib/api";
-import { createProjectApprovalInvitation } from "@/lib/approval-security";
+import { createProjectApprovalInvitation, inviteExpiryDays } from "@/lib/approval-security";
 import { supabaseServer } from "@/lib/supabase";
 import { email, jsonBody, money, nonNegativeInteger, requiredText } from "@/lib/validation";
 
@@ -17,6 +17,7 @@ export async function POST(req: Request) {
   const scope_text = requiredText(b.scope_text, "Scope", 20000);
   const base_price_usd = money(b.base_price_usd, "Base price");
   const revisions_included = b.revisions_included === undefined ? 2 : nonNegativeInteger(b.revisions_included, "Included revisions", 1000);
+  const approval_expires_in_days = inviteExpiryDays(b.approval_expires_in_days);
 
   const { data: existing } = await sb.from("projects").select("id").eq("owner_id", user.id).eq("archived", false);
   const { data: profile } = await sb.from("profiles").select("plan").eq("id", user.id).single();
@@ -30,7 +31,7 @@ export async function POST(req: Request) {
     revisions_included,
   }).select("id, client_name, client_email, scope_text, base_price_usd, revisions_included").single();
   if (error) return NextResponse.json({ error: error.message }, { status: 400 });
-  const invite = await createProjectApprovalInvitation(data, user.id);
+  const invite = await createProjectApprovalInvitation(data, user.id, approval_expires_in_days);
   return NextResponse.json({
     id: data.id,
     message: invite.sent

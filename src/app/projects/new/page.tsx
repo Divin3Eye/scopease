@@ -16,6 +16,7 @@ export default function NewProject() {
     scope_text: "",
     base_price_usd: "1500",
     revisions_included: "2",
+    approval_expires_in_days: "2",
   });
 
   async function createProject(e: React.FormEvent) {
@@ -30,6 +31,7 @@ export default function NewProject() {
           ...form,
           base_price_usd: Number(form.base_price_usd),
           revisions_included: Number(form.revisions_included),
+          approval_expires_in_days: Number(form.approval_expires_in_days),
         }),
       });
       const data = await res.json();
@@ -136,6 +138,19 @@ export default function NewProject() {
                   value={form.revisions_included}
                   onChange={(e) => setForm({ ...form, revisions_included: e.target.value })}
                 />
+              </Field>
+              <Field icon={<Mail className="h-4 w-4" />} label="Approval link expires" htmlFor="approval_expires_in_days">
+                <select
+                  id="approval_expires_in_days"
+                  className={inputClass}
+                  value={form.approval_expires_in_days}
+                  onChange={(e) => setForm({ ...form, approval_expires_in_days: e.target.value })}
+                >
+                  <option value="1">1 day</option>
+                  <option value="2">2 days</option>
+                  <option value="7">7 days</option>
+                  <option value="14">14 days</option>
+                </select>
               </Field>
             </div>
           </section>

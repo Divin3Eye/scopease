@@ -2,7 +2,14 @@ import { createHash, randomBytes } from "node:crypto";
 import { supabaseAdmin, supabaseServer } from "@/lib/supabase";
 import { sendEmail } from "@/lib/email";
 
-export const INVITE_TTL_MS = 15 * 60 * 1000;
+export const DEFAULT_INVITE_EXPIRY_DAYS = 2;
+export const MAX_INVITE_EXPIRY_DAYS = 14;
+
+export function inviteExpiryDays(value: unknown) {
+  const parsed = Number(value);
+  if (!Number.isFinite(parsed)) return DEFAULT_INVITE_EXPIRY_DAYS;
+  return Math.min(MAX_INVITE_EXPIRY_DAYS, Math.max(1, Math.round(parsed)));
+}
 
 export function newInviteToken() {
   const token = randomBytes(32).toString("base64url");
@@ -49,9 +56,10 @@ type ProjectForInvite = {
   revisions_included: number;
 };
 
-export async function createProjectApprovalInvitation(project: ProjectForInvite, actorUserId: string) {
+export async function createProjectApprovalInvitation(project: ProjectForInvite, actorUserId: string, expiryDays = DEFAULT_INVITE_EXPIRY_DAYS) {
   const { token, hash } = newInviteToken();
-  const expiresAt = new Date(Date.now() + INVITE_TTL_MS);
+  const days = inviteExpiryDays(expiryDays);
+  const expiresAt = new Date(Date.now() + days * 24 * 3600 * 1000);
   const scopeVersion = `${project.scope_text}:${project.base_price_usd}:${project.revisions_included}`;
   const admin = supabaseAdmin();
   const { data: invite, error } = await admin
@@ -75,7 +83,7 @@ export async function createProjectApprovalInvitation(project: ProjectForInvite,
   const emailResult = await sendEmail({
     to: project.client_email,
     subject: "Your project scope is ready for approval",
-    text: `Hi ${project.client_name},\n\nA project scope was created for you in Scopease and needs your approval before work continues.\n\nReview the scope here:\n${url}\n\nFor security, use this same email address when you sign in or create your client account. If the scope looks correct, approve it. If something feels off, you can leave it alone and ask the freelancer for a fresh link.\n\nIf you were not expecting this project, you can ignore this email.`,
+    text: `Hi ${project.client_name},\n\nA project scope was created for you in Scopease and needs your approval before work continues.\n\nReview the scope here:\n${url}\n\nThis link expires in ${days} day${days === 1 ? "" : "s"}. For security, use this same email address when you sign in or create your client account. If the scope looks correct, approve it. If something feels off, you can leave it alone and ask the freelancer for a fresh link.\n\nIf you were not expecting this project, you can ignore this email.`,
     ctaUrl: url,
     ctaLabel: "Review scope",
   });

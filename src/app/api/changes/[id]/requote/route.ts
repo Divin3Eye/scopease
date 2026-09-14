@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 import { apiError, rpcError } from "@/lib/api";
 import { supabaseServer } from "@/lib/supabase";
-import { changeLink, signToken } from "@/lib/tokens";
+import { changeLink, linkExpiryDays, signToken } from "@/lib/tokens";
 import { jsonBody, money, nonNegativeInteger, optionalText, requiredText } from "@/lib/validation";
 import { sendEmail } from "@/lib/email";
 
@@ -20,7 +20,8 @@ export async function POST(req: Request, { params }: { params: Promise<{ id: str
   const description = b.description === undefined ? existing.description : optionalText(b.description, "Description", 10000) ?? "";
   const cost = b.extra_cost_usd === undefined ? Number(existing.extra_cost_usd) : money(b.extra_cost_usd, "Extra cost");
   const days = b.extra_days === undefined ? Number(existing.extra_days) : nonNegativeInteger(b.extra_days, "Extra days", 100000);
-  const { token, expiresAt } = signToken({ kind: "change", changeId: id });
+  const expiryDays = linkExpiryDays(b.link_expiry_days);
+  const { token, expiresAt } = signToken({ kind: "change", changeId: id }, expiryDays);
   const { error } = await sb.rpc("requote_change", { p_change_id: id, p_title: title, p_description: description, p_cost: cost, p_days: days, p_token: token, p_expires_at: expiresAt.toISOString() });
   const response = rpcError(error); if (response) return response;
   const { data: project } = await sb.from("projects").select("client_email, client_name").eq("id", existing.project_id).single();
@@ -39,10 +40,10 @@ Updated extra time: ${days} day${days === 1 ? "" : "s"}
 Review the updated quote here:
 ${url}
 
-Please use this same email address when you sign in or create your client account. You can approve it if the change looks right, or decline it if it still needs adjustment.`,
+This link expires in ${expiryDays} day${expiryDays === 1 ? "" : "s"}. Please use this same email address when you sign in or create your client account. You can approve it if the change looks right, or decline it if it still needs adjustment.`,
     ctaUrl: url,
     ctaLabel: "Review updated quote",
   });
-  return NextResponse.json({ message: "Re-quoted — new link valid 14 days.", url });
+  return NextResponse.json({ message: `Re-quoted. The new link expires in ${expiryDays} day${expiryDays === 1 ? "" : "s"}.`, url });
  } catch (error) { return apiError(error); }
 }

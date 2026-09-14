@@ -7,15 +7,23 @@ function secret() {
     throw new Error("APPROVAL_TOKEN_SECRET must be a random value of at least 32 characters in production.");
   return "local-development-only-secret-do-not-deploy";
 }
-const EXPIRY_DAYS = 14;
+export const DEFAULT_LINK_EXPIRY_DAYS = 2;
+export const MAX_LINK_EXPIRY_DAYS = 14;
+
+export function linkExpiryDays(value: unknown) {
+  const parsed = Number(value);
+  if (!Number.isFinite(parsed)) return DEFAULT_LINK_EXPIRY_DAYS;
+  return Math.min(MAX_LINK_EXPIRY_DAYS, Math.max(1, Math.round(parsed)));
+}
 
 export type ScopeToken = { kind: "scope"; projectId: string };
 export type ChangeToken = { kind: "change"; changeId: string };
 export type ApprovalToken = ScopeToken | ChangeToken;
 
-export function signToken(payload: ApprovalToken): { token: string; expiresAt: Date } {
-  const expiresAt = new Date(Date.now() + EXPIRY_DAYS * 24 * 3600 * 1000);
-  const token = jwt.sign(payload, secret(), { expiresIn: `${EXPIRY_DAYS}d`, issuer: "scopease", audience: "approval" });
+export function signToken(payload: ApprovalToken, expiryDays = DEFAULT_LINK_EXPIRY_DAYS): { token: string; expiresAt: Date } {
+  const days = linkExpiryDays(expiryDays);
+  const expiresAt = new Date(Date.now() + days * 24 * 3600 * 1000);
+  const token = jwt.sign(payload, secret(), { expiresIn: `${days}d`, issuer: "scopease", audience: "approval" });
   return { token, expiresAt };
 }
 

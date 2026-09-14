@@ -21,11 +21,21 @@ export default function ProjectActions({
   const [msgTone, setMsgTone] = useState<"neutral" | "success" | "error">("neutral");
   const [busy, setBusy] = useState<string | null>(null);
   const [generatedApprovalUrl, setGeneratedApprovalUrl] = useState("");
+  const [approvalExpiryDays, setApprovalExpiryDays] = useState("2");
+  const [requote, setRequote] = useState<{
+    id: string;
+    title: string;
+    description: string;
+    extra_cost_usd: string;
+    extra_days: string;
+    link_expiry_days: string;
+  } | null>(null);
   const [change, setChange] = useState({
     title: "",
     description: "",
     extra_cost_usd: "200",
     extra_days: "2",
+    link_expiry_days: "2",
   });
   const [tax, setTax] = useState("0");
   const [origin, setOrigin] = useState("");
@@ -158,7 +168,11 @@ export default function ProjectActions({
           <button
             disabled={busy !== null}
             className="inline-flex cursor-pointer items-center gap-2 rounded-xl bg-zinc-950 px-3.5 py-2 text-sm font-semibold text-white transition hover:bg-zinc-800 disabled:cursor-not-allowed disabled:opacity-60"
-            onClick={() => call("approve-link", `/api/projects/${p.id}/approve-link`, { method: "POST" })}
+            onClick={() => call("approve-link", `/api/projects/${p.id}/approve-link`, {
+              method: "POST",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify({ expires_in_days: Number(approvalExpiryDays) }),
+            })}
           >
             {spin("approve-link")}
             {approvalUrl ? "Regenerate link" : "Generate approval link"}
@@ -175,13 +189,6 @@ export default function ProjectActions({
               >
                 <Copy className="h-3.5 w-3.5" /> Copy link
               </button>
-              <button
-                disabled={busy !== null}
-                className="inline-flex cursor-pointer items-center gap-1.5 rounded-xl border border-zinc-200 bg-white px-3.5 py-2 text-sm font-medium text-zinc-800 transition hover:bg-zinc-50 disabled:cursor-not-allowed disabled:opacity-60"
-                onClick={() => call("resend", `/api/projects/${p.id}/resend`, { method: "POST" })}
-              >
-                {spin("resend")} Resend / nudge
-              </button>
               <a
                 className="inline-flex cursor-pointer items-center gap-1.5 rounded-xl border border-zinc-200 bg-white px-3.5 py-2 text-sm font-medium text-zinc-800 transition hover:bg-zinc-50"
                 href={`https://wa.me/?text=${encodeURIComponent(`Hi ${p.client_name}! I’ve sent your project scope for review. Please sign in or create your client account, verify your email, and approve it here: ${approvalUrl}`)}`}
@@ -196,6 +203,36 @@ export default function ProjectActions({
         {approvalUrl && (
           <p className="mt-2 break-all rounded-lg bg-zinc-50 p-2 text-xs text-zinc-500">{approvalUrl}</p>
         )}
+        <div className="mt-3 grid gap-2 rounded-2xl border border-zinc-100 bg-zinc-50/70 p-3 sm:grid-cols-[minmax(0,1fr)_150px_auto] sm:items-end">
+          <label className="text-xs font-medium text-zinc-500">
+            Client email
+            <span className="mt-1 block truncate rounded-xl border border-zinc-200 bg-white px-3 py-2 text-sm font-semibold text-zinc-800">{p.client_email}</span>
+          </label>
+          <label className="text-xs font-medium text-zinc-500">
+            Link expires
+            <select
+              value={approvalExpiryDays}
+              onChange={(e) => setApprovalExpiryDays(e.target.value)}
+              className="mt-1 h-10 w-full rounded-xl border border-zinc-200 bg-white px-3 text-sm text-zinc-800"
+            >
+              <option value="1">1 day</option>
+              <option value="2">2 days</option>
+              <option value="7">7 days</option>
+              <option value="14">14 days</option>
+            </select>
+          </label>
+          <button
+            disabled={busy !== null}
+            className="inline-flex h-10 cursor-pointer items-center justify-center gap-1.5 rounded-xl border border-zinc-200 bg-white px-3.5 text-sm font-medium text-zinc-800 transition hover:bg-zinc-50 disabled:cursor-not-allowed disabled:opacity-60"
+            onClick={() => call("resend", `/api/projects/${p.id}/resend`, {
+              method: "POST",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify({ expires_in_days: Number(approvalExpiryDays) }),
+            })}
+          >
+            {spin("resend")} Resend / nudge
+          </button>
+        </div>
         <div className="mt-3 flex flex-wrap gap-2 border-t border-zinc-100 pt-3 text-sm">
           <button
             disabled={busy !== null}
@@ -225,6 +262,7 @@ export default function ProjectActions({
                   ...change,
                   extra_cost_usd: Number(change.extra_cost_usd),
                   extra_days: Number(change.extra_days),
+                  link_expiry_days: Number(change.link_expiry_days),
                 }),
               });
             }}
@@ -269,6 +307,18 @@ export default function ProjectActions({
                 value={change.extra_days}
                 onChange={(e) => setChange({ ...change, extra_days: e.target.value })}
               />
+              <label className="sr-only" htmlFor="change-expiry">Link expiry</label>
+              <select
+                id="change-expiry"
+                className="w-full rounded-xl border border-zinc-200 bg-white px-3 py-2 text-sm focus:border-iris-pulse focus:outline-none focus:ring-2 focus:ring-iris-pulse/25"
+                value={change.link_expiry_days}
+                onChange={(e) => setChange({ ...change, link_expiry_days: e.target.value })}
+              >
+                <option value="1">1 day</option>
+                <option value="2">2 days</option>
+                <option value="7">7 days</option>
+                <option value="14">14 days</option>
+              </select>
               <button
                 disabled={busy === "change-new"}
                 className="inline-flex shrink-0 items-center justify-center gap-1.5 rounded-xl bg-zinc-950 px-4 py-2 text-sm font-semibold text-white transition hover:bg-zinc-800 disabled:cursor-not-allowed disabled:opacity-60"
@@ -328,12 +378,13 @@ export default function ProjectActions({
                       disabled={busy === `requote-${c.id}`}
                       className="rounded-lg border border-zinc-200 px-2.5 py-1 text-xs font-medium text-zinc-700 hover:bg-zinc-50 disabled:opacity-60"
                       onClick={() => {
-                        const cost = prompt("Re-quoted extra cost (USD)?", String(c.extra_cost_usd));
-                        if (cost === null) return;
-                        call(`requote-${c.id}`, `/api/changes/${c.id}/requote`, {
-                          method: "POST",
-                          headers: { "Content-Type": "application/json" },
-                          body: JSON.stringify({ extra_cost_usd: Number(cost) }),
+                        setRequote({
+                          id: c.id,
+                          title: c.title,
+                          description: c.description ?? "",
+                          extra_cost_usd: String(c.extra_cost_usd),
+                          extra_days: String(c.extra_days),
+                          link_expiry_days: "2",
                         });
                       }}
                     >
@@ -467,6 +518,70 @@ export default function ProjectActions({
             </button>
           </div>
         </Card>
+      )}
+      {requote && (
+        <div className="fixed inset-0 z-50 grid place-items-center bg-zinc-950/45 px-4 py-6 backdrop-blur-sm" role="dialog" aria-modal="true" aria-labelledby="requote-title">
+          <form
+            className="w-full max-w-lg rounded-[28px] border border-white/60 bg-[#fbf8f2] p-5 shadow-2xl"
+            onSubmit={(event) => {
+              event.preventDefault();
+              call(`requote-${requote.id}`, `/api/changes/${requote.id}/requote`, {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({
+                  title: requote.title,
+                  description: requote.description,
+                  extra_cost_usd: Number(requote.extra_cost_usd),
+                  extra_days: Number(requote.extra_days),
+                  link_expiry_days: Number(requote.link_expiry_days),
+                }),
+              });
+              setRequote(null);
+            }}
+          >
+            <div className="flex items-start justify-between gap-4">
+              <div>
+                <p className="text-xs font-semibold uppercase text-[#81877f]">Website re-quote</p>
+                <h2 id="requote-title" className="mt-1 text-xl font-semibold text-[#17221d]">Send updated quote</h2>
+                <p className="mt-1 text-sm text-[#4d5650]">Update the price, timing, and link expiry before sending the client a fresh approval link.</p>
+              </div>
+              <button type="button" className="rounded-full border border-[rgba(23,34,29,.12)] bg-white px-3 py-1 text-sm font-semibold text-[#4d5650] hover:bg-[#f4f0e8]" onClick={() => setRequote(null)}>
+                Close
+              </button>
+            </div>
+            <div className="mt-4 grid gap-3">
+              <input className="rounded-2xl border border-[rgba(23,34,29,.14)] bg-white px-3 py-2.5 text-sm" value={requote.title} onChange={(event) => setRequote({ ...requote, title: event.target.value })} required />
+              <textarea className="min-h-24 rounded-2xl border border-[rgba(23,34,29,.14)] bg-white px-3 py-2.5 text-sm" value={requote.description} onChange={(event) => setRequote({ ...requote, description: event.target.value })} placeholder="What changed?" />
+              <div className="grid gap-3 sm:grid-cols-3">
+                <label className="text-xs font-medium text-[#4d5650]">
+                  Extra cost
+                  <input className="mt-1 w-full rounded-2xl border border-[rgba(23,34,29,.14)] bg-white px-3 py-2.5 text-sm" type="number" min="0" step="0.01" value={requote.extra_cost_usd} onChange={(event) => setRequote({ ...requote, extra_cost_usd: event.target.value })} />
+                </label>
+                <label className="text-xs font-medium text-[#4d5650]">
+                  Extra days
+                  <input className="mt-1 w-full rounded-2xl border border-[rgba(23,34,29,.14)] bg-white px-3 py-2.5 text-sm" type="number" min="0" step="1" value={requote.extra_days} onChange={(event) => setRequote({ ...requote, extra_days: event.target.value })} />
+                </label>
+                <label className="text-xs font-medium text-[#4d5650]">
+                  Link expires
+                  <select className="mt-1 h-10 w-full rounded-2xl border border-[rgba(23,34,29,.14)] bg-white px-3 text-sm" value={requote.link_expiry_days} onChange={(event) => setRequote({ ...requote, link_expiry_days: event.target.value })}>
+                    <option value="1">1 day</option>
+                    <option value="2">2 days</option>
+                    <option value="7">7 days</option>
+                    <option value="14">14 days</option>
+                  </select>
+                </label>
+              </div>
+            </div>
+            <div className="mt-5 flex justify-end gap-2">
+              <button type="button" className="rounded-xl border border-[rgba(23,34,29,.12)] bg-white px-4 py-2 text-sm font-semibold text-[#4d5650] hover:bg-[#f4f0e8]" onClick={() => setRequote(null)}>
+                Cancel
+              </button>
+              <button disabled={busy === `requote-${requote.id}`} className="rounded-xl bg-[#315cff] px-4 py-2 text-sm font-semibold text-white hover:bg-[#2447c9] disabled:cursor-not-allowed disabled:opacity-60">
+                {busy === `requote-${requote.id}` ? "Sending..." : "Send re-quote"}
+              </button>
+            </div>
+          </form>
+        </div>
       )}
     </div>
   );

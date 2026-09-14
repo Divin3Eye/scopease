@@ -1,9 +1,9 @@
 import { NextResponse } from "next/server";
-import { createProjectApprovalInvitation } from "@/lib/approval-security";
+import { createProjectApprovalInvitation, inviteExpiryDays } from "@/lib/approval-security";
 import { supabaseServer } from "@/lib/supabase";
 
-// POST /api/projects/[id]/approve-link — (re)generate 14-day signed approval link
-export async function POST(_req: Request, { params }: { params: Promise<{ id: string }> }) {
+// POST /api/projects/[id]/approve-link — (re)generate verified approval link
+export async function POST(req: Request, { params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
   const sb = await supabaseServer();
   const { data: { user } } = await sb.auth.getUser();
@@ -11,10 +11,12 @@ export async function POST(_req: Request, { params }: { params: Promise<{ id: st
 
   const { data: project } = await sb.from("projects").select("id, client_name, client_email, scope_text, base_price_usd, revisions_included").eq("id", id).eq("owner_id", user.id).single();
   if (!project) return NextResponse.json({ error: "Project not found." }, { status: 404 });
-  const invite = await createProjectApprovalInvitation(project, user.id);
+  const body = await req.json().catch(() => ({}));
+  const days = inviteExpiryDays(body.expires_in_days);
+  const invite = await createProjectApprovalInvitation(project, user.id, days);
   return NextResponse.json({
     message: invite.sent
-      ? "1 approval link has been sent to the client."
+      ? `1 approval link has been sent to the client. It expires in ${days} day${days === 1 ? "" : "s"}.`
       : "Approval link ready. Email delivery is not configured yet.",
     url: invite.url,
     email_sent: invite.sent,

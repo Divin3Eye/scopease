@@ -1,11 +1,10 @@
 import { NextResponse } from "next/server";
 import { supabaseAdmin, supabaseServer } from "@/lib/supabase";
-import { audit, newInviteToken } from "@/lib/approval-security";
+import { audit, inviteExpiryDays, newInviteToken } from "@/lib/approval-security";
 import { sendEmail } from "@/lib/email";
 
-// POST /api/projects/[id]/resend — rotate token (fresh 14 days) = one-click nudge
-// Phase 1: returns fresh link + pre-filled WhatsApp/email text. Phase 2: Resend email via API.
-export async function POST(_req: Request, { params }: { params: Promise<{ id: string }> }) {
+// POST /api/projects/[id]/resend — rotate token and send a fresh nudge.
+export async function POST(req: Request, { params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
   const sb = await supabaseServer();
   const { data: { user } } = await sb.auth.getUser();
@@ -13,8 +12,10 @@ export async function POST(_req: Request, { params }: { params: Promise<{ id: st
   const { data: p } = await sb.from("projects").select("*").eq("id", id).eq("owner_id", user.id).single();
   if (!p) return NextResponse.json({ error: "Not found" }, { status: 404 });
 
+  const body = await req.json().catch(() => ({}));
+  const days = inviteExpiryDays(body.expires_in_days);
   const { token, hash } = newInviteToken();
-  const expiresAt = new Date(Date.now() + 15 * 60 * 1000);
+  const expiresAt = new Date(Date.now() + days * 24 * 3600 * 1000);
   const admin = supabaseAdmin();
   const { data: invite, error } = await admin.from("approval_invitations").insert({
     project_id: id, intended_email: p.client_email, token_hash: hash,
@@ -33,12 +34,12 @@ Your project scope is ready for review in Scopease.
 Review the scope here:
 ${url}
 
-For security, please use this same email address when you sign in or create your client account. Once you approve the scope, anything new after that should be quoted separately.
+This link expires in ${days} day${days === 1 ? "" : "s"}. For security, please use this same email address when you sign in or create your client account. Once you approve the scope, anything new after that should be quoted separately.
 
 If you were not expecting this project, you can ignore this email and ask the freelancer for a fresh link.`;
   const { sent: emailSent } = await sendEmail({ to: p.client_email, subject: emailSubject, text: emailBody, ctaUrl: url, ctaLabel: "Review scope" });
   return NextResponse.json({
-    message: emailSent ? "Nudge emailed — the client must sign in and verify their email before acting." : "Nudge ready — send the prepared message below. Set RESEND_API_KEY and RESEND_FROM_EMAIL to send automatically.",
+    message: emailSent ? `Nudge emailed. The link expires in ${days} day${days === 1 ? "" : "s"}.` : "Nudge ready — send the prepared message below. Set RESEND_API_KEY and RESEND_FROM_EMAIL to send automatically.",
     url,
     whatsapp: `https://wa.me/?text=${encodeURIComponent(`Hi ${p.client_name}, your project scope is ready for review in Scopease. Please use this email address to sign in or create your client account, then review it here: ${url}`)}`,
     email_subject: emailSubject,

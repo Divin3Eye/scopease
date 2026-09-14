@@ -1,10 +1,8 @@
 import type { Metadata } from "next";
 import { Inter, Source_Serif_4 } from "next/font/google";
 import "./globals.css";
-import AccountNav from "@/components/account-nav";
 import FooterStartLinks from "@/components/footer-start-links";
 import { isSupabaseConfigured, supabaseServer } from "@/lib/supabase";
-import Link from "next/link";
 
 const inter = Inter({
   subsets: ["latin"],
@@ -59,22 +57,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
         >
           Skip to content
         </a>
-        <header className="sticky top-0 z-40 border-b border-[rgba(23,34,29,.08)] bg-[#f4f0e8]/90 px-3 py-2 backdrop-blur-xl">
-          <div className="mx-auto flex h-14 w-full max-w-6xl items-center justify-between rounded-[22px] border border-[rgba(23,34,29,.08)] bg-[#fbf8f2]/80 px-3 shadow-[0_1px_2px_rgba(23,34,29,.04),0_12px_26px_rgba(23,34,29,.06)]">
-            <Link href={userEmail ? "/dashboard" : "/"} className="group inline-flex items-center gap-3" aria-label="Scopease home">
-              <span aria-hidden className="grid h-9 w-9 place-items-center rounded-2xl border border-[rgba(23,34,29,.12)] bg-white">
-                <span className="h-2.5 w-2.5 rounded-full bg-[#315cff]" />
-              </span>
-              <span className="text-lg font-bold text-[#17221d]">
-                Scopease
-              </span>
-            </Link>
-            <nav className="flex items-center gap-2 text-sm" aria-label="Account">
-              <AccountNav initialUserEmail={userEmail} />
-            </nav>
-          </div>
-        </header>
-        <main id="main" className="mx-auto w-full max-w-6xl px-4 py-8 md:py-12">
+        <main id="main" className="mx-auto w-full max-w-6xl px-4 py-6 md:py-8">
           {children}
         </main>
         <footer className="border-t border-obsidian-ink/10 bg-[#101613] text-white">

@@ -12,6 +12,7 @@ import {
   Plus,
   Receipt,
   Send,
+  Settings,
 } from "lucide-react";
 import Link from "next/link";
 import { redirect } from "next/navigation";
@@ -52,6 +53,8 @@ export default async function Dashboard() {
   const merged = new Map<string, Project>();
   ([...(projects ?? []), ...(clientProjects ?? [])] as Project[]).forEach((project) => merged.set(project.id, project));
   const list = [...merged.values()];
+  const ownedProjects = (projects ?? []) as Project[];
+  const ownedLive = ownedProjects.filter((project) => !project.archived);
   const live = list.filter((project) => !project.archived);
   const needsAttention = live.filter((project) => project.status === "Draft" || project.status === "Awaiting Approval");
   const approved = live.filter((project) => ["Active", "Ready to Invoice", "Completed"].includes(project.status));
@@ -68,7 +71,7 @@ export default async function Dashboard() {
         <Summary label="Approved value" value={fmtUSD(approvedValue)} detail="Ready to defend" tone="green" />
       </section>
 
-      {isStarter && live.length >= 1 && (
+      {isStarter && ownedLive.length >= 1 && (
         <DismissibleNotice>
           <strong>Starter plan:</strong> one active project. Archive a project before starting another.
         </DismissibleNotice>
@@ -130,7 +133,10 @@ function DashboardHeader({ count }: { count: number }) {
             {count ? `${count} live project${count === 1 ? "" : "s"}. Keep each scope, approval, change, message, and invoice in one calm record.` : "Turn a new brief into an approved, invoice-ready commitment."}
           </p>
         </div>
-        <div className="flex items-end">
+        <div className="flex flex-wrap items-end justify-end gap-2">
+          <Link href="/account/settings" aria-label="Account settings" className="inline-flex min-h-12 cursor-pointer items-center justify-center gap-2 rounded-xl border border-[rgba(23,34,29,.12)] bg-white/80 px-4 text-sm font-semibold text-[#17221d] transition hover:bg-white">
+            <Settings className="h-4 w-4" /> Settings
+          </Link>
           <Link href="/projects/new" className="inline-flex min-h-12 min-w-40 cursor-pointer items-center justify-center gap-2 rounded-xl bg-[#315cff] px-5 text-sm font-semibold text-white shadow-[0_10px_24px_rgba(49,92,255,.26)] transition hover:-translate-y-0.5 hover:bg-[#2447c9]">
             <Plus className="h-4 w-4" /> New project
           </Link>
