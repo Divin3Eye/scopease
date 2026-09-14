@@ -50,6 +50,10 @@ export default function ProjectActions({
       if (res.ok && (key === "approve-link" || key === "resend") && typeof data.url === "string") {
         setGeneratedApprovalUrl(data.url);
       }
+      if (res.ok && key === "archive") {
+        router.push("/dashboard");
+        return;
+      }
       if (res.ok) router.refresh();
     } finally {
       setBusy(null);
@@ -143,9 +147,12 @@ export default function ProjectActions({
           <button
             disabled={busy !== null}
             className="rounded-xl border border-zinc-200 px-3 py-1.5 text-sm text-zinc-700 transition hover:bg-zinc-50 disabled:opacity-60"
-            onClick={() => call("archive", `/api/projects/${p.id}/archive`, { method: "POST" })}
+            onClick={() => {
+              const confirmed = window.confirm("Move this project to trash? It will disappear from your normal dashboard, but Scopease will keep the record for proof and safety.");
+              if (confirmed) call("archive", `/api/projects/${p.id}/archive`, { method: "POST" });
+            }}
           >
-            {busy === "archive" ? "Archiving…" : "Archive (frees Starter slot)"}
+            {busy === "archive" ? "Moving…" : "Move to trash"}
           </button>
         </div>
       </Card>

@@ -6,12 +6,12 @@ import { ArrowRight, Search } from "lucide-react";
 import { fmtUSD, STATUSES, type Project, type ProjectStatus } from "@/lib/types";
 import { StatusPill } from "@/components/ui";
 
-type Filter = "All" | ProjectStatus | "Archived";
+type Filter = "All" | ProjectStatus | "Trash";
 
-const filters: Filter[] = ["All", ...STATUSES, "Archived"];
+const filters: Filter[] = ["All", ...STATUSES, "Trash"];
 
 const nextAction = (project: Project) => {
-  if (project.archived) return "View archive";
+  if (project.archived) return "View retained record";
   if (project.status === "Draft") return "Send approval";
   if (project.status === "Awaiting Approval") return "Follow up";
   if (project.status === "Ready to Invoice") return "Create invoice";
@@ -27,8 +27,11 @@ export default function DashboardProjectList({ projects }: { projects: Project[]
     const needle = query.trim().toLowerCase();
     return projects.filter((project) => {
       const matchesFilter =
-        filter === "All" ||
-        (filter === "Archived" ? project.archived : !project.archived && project.status === filter);
+        filter === "All"
+          ? !project.archived
+          : filter === "Trash"
+            ? project.archived
+            : !project.archived && project.status === filter;
       const matchesQuery =
         !needle ||
         project.client_name.toLowerCase().includes(needle) ||
