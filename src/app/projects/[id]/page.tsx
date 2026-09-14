@@ -85,11 +85,11 @@ export default async function ProjectDetail({
         <aside className="space-y-5">
           <ProofSummary snapshots={proofSnapshots ?? []} auditCount={proofAudit?.length ?? 0} projectId={p.id} />
           <ProjectHealth approvedChanges={approvedChanges.length} unpaidInvoices={unpaidInvoices.length} messages={messages?.length ?? 0} />
-          <ProjectMessages projectId={p.id} initial={messages ?? []} />
         </aside>
       </section>
 
       <ProjectActions project={p} changes={projectChanges} invoices={projectInvoices} />
+      <ProjectMessages projectId={p.id} initial={messages ?? []} />
     </div>
   );
 }
