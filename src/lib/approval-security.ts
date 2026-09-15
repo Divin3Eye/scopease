@@ -1,6 +1,7 @@
 import { createHash, randomBytes } from "node:crypto";
 import { supabaseAdmin, supabaseServer } from "@/lib/supabase";
 import { sendEmail } from "@/lib/email";
+import { publicAppUrl } from "@/lib/config";
 
 export const DEFAULT_INVITE_EXPIRY_DAYS = 2;
 export const MAX_INVITE_EXPIRY_DAYS = 14;
@@ -79,7 +80,7 @@ export async function createProjectApprovalInvitation(project: ProjectForInvite,
   await admin.from("projects").update({ status: "Awaiting Approval" }).eq("id", project.id);
   await audit("invite_created", invite, actorUserId);
 
-  const url = `${process.env.NEXT_PUBLIC_APP_URL}/a/${token}`;
+  const url = publicAppUrl(`/a/${token}`);
   const emailResult = await sendEmail({
     to: project.client_email,
     subject: "Your project scope is ready for approval",

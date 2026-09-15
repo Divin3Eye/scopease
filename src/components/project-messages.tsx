@@ -3,6 +3,7 @@
 import { useEffect, useMemo, useState } from "react";
 import { Button, Notice } from "@/components/ui";
 import { SendHorizonal } from "lucide-react";
+import { createBrowser } from "@/lib/supabase-browser";
 
 type Message = { id: string; author_role: "freelancer" | "client"; author_name: string; body: string; created_at: string };
 export default function ProjectMessages({ projectId, token, initial }: { projectId: string; token?: string; initial: Message[] }) {
@@ -12,6 +13,19 @@ export default function ProjectMessages({ projectId, token, initial }: { project
 
   useEffect(() => {
     let alive = true;
+    const channel = createBrowser()
+      .channel(`project-messages:${projectId}`)
+      .on(
+        "postgres_changes",
+        { event: "INSERT", schema: "public", table: "project_messages", filter: `project_id=eq.${projectId}` },
+        (payload) => {
+          const incoming = payload.new as Message;
+          if (!incoming?.id) return;
+          setMessages((current) => current.some((message) => message.id === incoming.id) ? current : [...current, incoming]);
+        }
+      )
+      .subscribe();
+
     async function refresh() {
       const response = await fetch(messagesUrl, { cache: "no-store" });
       const data = await response.json().catch(() => ({}));
@@ -22,8 +36,9 @@ export default function ProjectMessages({ projectId, token, initial }: { project
     return () => {
       alive = false;
       window.clearInterval(timer);
+      void createBrowser().removeChannel(channel);
     };
-  }, [messagesUrl]);
+  }, [messagesUrl, projectId]);
 
   async function send(event: React.FormEvent) {
     event.preventDefault();

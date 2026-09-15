@@ -1,4 +1,5 @@
 import jwt from "jsonwebtoken";
+import { publicAppUrl } from "@/lib/config";
 
 function secret() {
   const value = process.env.APPROVAL_TOKEN_SECRET ?? process.env.APPROVAL_SECRET;
@@ -37,13 +38,7 @@ export function verifyToken(token: string): ApprovalToken | null {
   }
 }
 
-function appUrl() {
-  const value = process.env.NEXT_PUBLIC_APP_URL;
-  if (!value) throw new Error("NEXT_PUBLIC_APP_URL is required to create shareable approval links.");
-  try { return new URL(value).origin; } catch { throw new Error("NEXT_PUBLIC_APP_URL must be an absolute URL."); }
-}
-
-export const approvalLink = (token: string) => `${appUrl()}/a/${token}`;
-export const changeLink = (token: string) => `${appUrl()}/c/${token}`;
+export const approvalLink = (token: string) => publicAppUrl(`/a/${token}`);
+export const changeLink = (token: string) => publicAppUrl(`/c/${token}`);
 export const whatsappLink = (to: string, text: string) =>
   `https://wa.me/?text=${encodeURIComponent(text)}`;

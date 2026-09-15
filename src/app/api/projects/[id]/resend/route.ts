@@ -4,6 +4,8 @@ import { supabaseAdmin, supabaseServer } from "@/lib/supabase";
 import { audit, inviteExpiryDays, newInviteToken } from "@/lib/approval-security";
 import { sendEmail } from "@/lib/email";
 import { secureMutation } from "@/lib/security";
+import { findOwnedProject } from "@/lib/project-repository";
+import { publicAppUrl } from "@/lib/config";
 
 // POST /api/projects/[id]/resend — rotate token and send a fresh nudge.
 export async function POST(req: Request, { params }: { params: Promise<{ id: string }> }) {
@@ -13,7 +15,12 @@ export async function POST(req: Request, { params }: { params: Promise<{ id: str
   const sb = await supabaseServer();
   const { data: { user } } = await sb.auth.getUser();
   if (!user) return NextResponse.json({ error: "Login required" }, { status: 401 });
-  const { data: p } = await sb.from("projects").select("*").eq("id", id).eq("owner_id", user.id).single();
+  const { data: p } = await findOwnedProject(
+    sb,
+    id,
+    user.id,
+    "id, client_name, client_email, scope_text, base_price_usd, revisions_included"
+  );
   if (!p) return NextResponse.json({ error: "Not found" }, { status: 404 });
   const limitedByProject = await persistentRateLimit({ action: "projects:resend:project", identifier: `${user.id}:${id}`, limit: 5, windowMinutes: 60 });
   if (limitedByProject) return limitedByProject;
@@ -33,7 +40,7 @@ export async function POST(req: Request, { params }: { params: Promise<{ id: str
   if (error || !invite) return NextResponse.json({ error: "Unable to create a fresh invitation." }, { status: 400 });
   await sb.from("projects").update({ status: "Awaiting Approval" }).eq("id", id);
   await audit("invite_created", invite, user.id);
-  const url = `${process.env.NEXT_PUBLIC_APP_URL}/a/${token}`;
+  const url = publicAppUrl(`/a/${token}`);
   const emailSubject = "Reminder: your project scope is waiting for approval";
   const emailBody = `Hi ${p.client_name},
 

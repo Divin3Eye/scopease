@@ -1,11 +1,12 @@
 import { isSupabaseConfigured, setupHint, supabaseAdmin, supabaseServer } from "@/lib/supabase";
-import { fmtUSD, PROJECT_SELECT, type ChangeRequest, type Invoice, type Project } from "@/lib/types";
+import { fmtUSD, type ChangeRequest, type Invoice, type Project } from "@/lib/types";
 import { Card, Notice, StatusPill } from "@/components/ui";
 import ProjectMessages from "@/components/project-messages";
 import { ArrowLeft, CheckCircle2, Clock3, FileCheck2, Receipt } from "lucide-react";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import ProjectActions from "./actions";
+import { findApprovedClientProject, findOwnedProject } from "@/lib/project-repository";
 
 export default async function ProjectDetail({
   params,
@@ -26,16 +27,16 @@ export default async function ProjectDetail({
 
   let viewerRole: "freelancer" | "client" = "freelancer";
   let db = sb;
-  let { data: project } = await sb.from("projects").select(PROJECT_SELECT).eq("id", id).eq("owner_id", user.id).maybeSingle();
+  let { data: project } = await findOwnedProject(sb, id, user.id);
   if (!project && user.email) {
     db = supabaseAdmin();
-    const clientResult = await db.from("projects").select(PROJECT_SELECT).eq("id", id).eq("client_email", user.email).not("scope_approved_at", "is", null).maybeSingle();
+    const clientResult = await findApprovedClientProject(db, id, user.email);
     project = clientResult.data;
     if (project) viewerRole = "client";
   }
   if (!project) return <Notice tone="error">Project not found.</Notice>;
 
-  const p = project as Project;
+  const p = project;
   const [{ data: changes }, { data: invoices }, { data: proofSnapshots }, { data: proofAudit }, { data: messages }] = await Promise.all([
     db.from("change_requests").select("id, project_id, title, description, extra_cost_usd, extra_days, status, decline_note, approval_token, approval_token_expires_at, decided_at, declined_at, initiated_by, created_at").eq("project_id", id).order("created_at"),
     db.from("invoices").select("id, project_id, number, subtotal_usd, tax_percent, total_usd, status, paid_at, paid_by, razorpay_link, created_at").eq("project_id", id).order("created_at", { ascending: false }),

@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { appOrigin } from "@/lib/config";
 
 type Bucket = { count: number; resetAt: number };
 
@@ -10,16 +11,6 @@ function clientKey(request: Request) {
   const forwardedFor = request.headers.get("x-forwarded-for")?.split(",")[0]?.trim();
   const realIp = request.headers.get("x-real-ip");
   return forwardedFor || realIp || "unknown";
-}
-
-function appOrigin() {
-  const value = process.env.NEXT_PUBLIC_APP_URL;
-  if (!value) return null;
-  try {
-    return new URL(value).origin;
-  } catch {
-    return null;
-  }
 }
 
 export function rejectOversizedBody(request: Request, maxBytes = MAX_BODY_BYTES) {

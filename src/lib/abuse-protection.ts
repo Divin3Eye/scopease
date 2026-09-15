@@ -18,28 +18,20 @@ export async function persistentRateLimit({ action, identifier, limit, windowMin
 
   const admin = supabaseAdmin();
   const identifierHash = hashIdentifier(identifier);
-  const since = new Date(Date.now() - windowMinutes * 60_000).toISOString();
+  const { data: allowed, error: limitError } = await admin.rpc("consume_abuse_rate_limit", {
+    p_action: action,
+    p_identifier_hash: identifierHash,
+    p_limit: limit,
+    p_window_minutes: windowMinutes,
+  });
 
-  const { count, error: countError } = await admin
-    .from("abuse_rate_events")
-    .select("id", { count: "exact", head: true })
-    .eq("action", action)
-    .eq("identifier_hash", identifierHash)
-    .gte("created_at", since);
-
-  if (countError) {
-    console.error("Rate limit check failed", { action, error: countError.message });
+  if (limitError) {
+    console.error("Rate limit check failed", { action, error: limitError.message });
     return NextResponse.json({ error: "Unable to verify request safety. Please try again." }, { status: 503 });
   }
 
-  if ((count ?? 0) >= limit) {
+  if (!allowed) {
     return NextResponse.json({ error: "Too many attempts. Please wait before trying again." }, { status: 429 });
-  }
-
-  const { error: insertError } = await admin.from("abuse_rate_events").insert({ action, identifier_hash: identifierHash });
-  if (insertError) {
-    console.error("Rate limit record failed", { action, error: insertError.message });
-    return NextResponse.json({ error: "Unable to verify request safety. Please try again." }, { status: 503 });
   }
 
   if (Math.random() < 0.02) {

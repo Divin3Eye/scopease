@@ -3,6 +3,7 @@ import { persistentRateLimit } from "@/lib/abuse-protection";
 import { createProjectApprovalInvitation, inviteExpiryDays } from "@/lib/approval-security";
 import { supabaseServer } from "@/lib/supabase";
 import { secureMutation } from "@/lib/security";
+import { findOwnedProject } from "@/lib/project-repository";
 
 // POST /api/projects/[id]/approve-link — (re)generate verified approval link
 export async function POST(req: Request, { params }: { params: Promise<{ id: string }> }) {
@@ -13,7 +14,7 @@ export async function POST(req: Request, { params }: { params: Promise<{ id: str
   const { data: { user } } = await sb.auth.getUser();
   if (!user) return NextResponse.json({ error: "Login required" }, { status: 401 });
 
-  const { data: project } = await sb.from("projects").select("id, client_name, client_email, scope_text, base_price_usd, revisions_included").eq("id", id).eq("owner_id", user.id).single();
+  const { data: project } = await findOwnedProject(sb, id, user.id, "id, client_name, client_email, scope_text, base_price_usd, revisions_included");
   if (!project) return NextResponse.json({ error: "Project not found." }, { status: 404 });
   const limitedByProject = await persistentRateLimit({ action: "projects:approve-link:project", identifier: `${user.id}:${id}`, limit: 6, windowMinutes: 60 });
   if (limitedByProject) return limitedByProject;
