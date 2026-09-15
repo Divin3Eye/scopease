@@ -1,7 +1,9 @@
-import { isSupabaseConfigured, setupHint, supabaseServer } from "@/lib/supabase";
+import { isSupabaseConfigured, setupHint, supabaseAdmin, supabaseServer } from "@/lib/supabase";
 import { Notice } from "@/components/ui";
+import DashboardAnnouncements from "@/components/dashboard-announcements";
 import SetPasswordCard from "@/components/set-password-card";
 import UpgradeProButton from "@/components/upgrade-pro-button";
+import { isScopeaseAdmin } from "@/lib/admin";
 import { fmtUSD, PLAN_LABELS, PROJECT_SELECT, type Plan, type Project } from "@/lib/types";
 import { redirect } from "next/navigation";
 import Link from "next/link";
@@ -16,12 +18,18 @@ export default async function AccountSettings() {
 
   if (!user) redirect("/login?next=/account/settings");
 
-  const [{ data: profile }, { data: trashedProjects }] = await Promise.all([
+  const admin = supabaseAdmin();
+  const [{ data: profile }, { data: trashedProjects }, { data: notifications }, { data: dismissals }] = await Promise.all([
     sb.from("profiles").select("plan").eq("id", user.id).single(),
     sb.from("projects").select(PROJECT_SELECT).eq("owner_id", user.id).eq("archived", true).order("created_at", { ascending: false }),
+    admin.from("dashboard_notifications").select("id, title, body, kind, created_at").eq("active", true).order("created_at", { ascending: false }).limit(5),
+    admin.from("dashboard_notification_dismissals").select("notification_id").eq("user_id", user.id),
   ]);
   const plan = (profile?.plan === "pro" ? "pro" : "free") satisfies Plan;
   const bin = (trashedProjects ?? []) as Project[];
+  const dismissed = new Set((dismissals ?? []).map((item) => item.notification_id));
+  const visibleNotifications = (notifications ?? []).filter((item) => item.kind === "forever" || !dismissed.has(item.id));
+  const canCreateNotifications = isScopeaseAdmin(user.email);
 
   return (
     <div className="mx-auto max-w-4xl space-y-5">
@@ -53,6 +61,18 @@ export default async function AccountSettings() {
           )}
         </div>
       </section>
+      {canCreateNotifications && (
+        <section className="rounded-[24px] border border-[rgba(23,34,29,.09)] bg-[#fbf8f2] p-5">
+          <div className="mb-4">
+            <p className="text-xs font-semibold uppercase text-[#81877f]">Admin</p>
+            <h2 className="mt-1 text-xl font-semibold text-[#17221d]">Dashboard announcements</h2>
+            <p className="mt-1 text-sm leading-6 text-[#4d5650]">
+              Publish a dashboard notice for every user. Forever notices come back after refresh; dismissible notices stay gone after each user closes them once.
+            </p>
+          </div>
+          <DashboardAnnouncements initial={visibleNotifications} canCreate={canCreateNotifications} />
+        </section>
+      )}
       <section className="rounded-[24px] border border-[rgba(23,34,29,.09)] bg-[#fbf8f2] p-5">
         <div className="flex flex-wrap items-start justify-between gap-3">
           <div>
