@@ -48,7 +48,7 @@ export default function HomePage() {
         <Link href="/" className="flex items-center gap-2 text-base font-bold tracking-tight" aria-label="Scopease home"><span aria-hidden className="h-2.5 w-2.5 rounded-full bg-iris-pulse" />Scopease</Link>
         <nav className="flex items-center gap-4 text-sm" aria-label="Main navigation">
           <a href="#how-it-works" className="hidden text-fog transition hover:text-obsidian-ink sm:inline">How it works</a>
-          <a href="#faq" className="hidden text-fog transition hover:text-obsidian-ink sm:inline">FAQ</a>
+          <a href="#faq" className="rounded-full border border-obsidian-ink/10 px-3.5 py-2 font-medium text-fog transition hover:border-obsidian-ink hover:text-obsidian-ink">FAQ</a>
           <Link href="/login" className="rounded-full border border-obsidian-ink px-4 py-2 font-medium transition hover:bg-obsidian-ink hover:text-white">Log in</Link>
         </nav>
       </header>
