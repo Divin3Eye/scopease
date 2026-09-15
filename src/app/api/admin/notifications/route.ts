@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { apiError } from "@/lib/api";
+import { persistentRateLimit } from "@/lib/abuse-protection";
 import { isScopeaseAdmin } from "@/lib/admin";
 import { secureMutation } from "@/lib/security";
 import { supabaseAdmin, supabaseServer } from "@/lib/supabase";
@@ -15,6 +16,8 @@ export async function POST(req: Request) {
       data: { user },
     } = await sb.auth.getUser();
     if (!user?.email || !isScopeaseAdmin(user.email)) return NextResponse.json({ error: "Admin access required." }, { status: 403 });
+    const limited = await persistentRateLimit({ action: "admin:notifications:create", identifier: user.id, limit: 20, windowMinutes: 24 * 60 });
+    if (limited) return limited;
 
     const body = await jsonBody(req);
     const title = requiredText(body.title, "Notification title", 160);

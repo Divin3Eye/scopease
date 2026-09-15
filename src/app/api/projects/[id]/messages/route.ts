@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { persistentRateLimit } from "@/lib/abuse-protection";
 import { supabaseAdmin, supabaseServer } from "@/lib/supabase";
 import { currentUser, entitledInvite, sameEmail } from "@/lib/approval-security";
 import { jsonBody, requiredText } from "@/lib/validation";
@@ -52,6 +53,8 @@ export async function POST(req: Request, { params }: { params: Promise<{ id: str
   const access = await messageAccess(id, token);
   if (access.error) return access.error;
   const { user, role, name, db } = access;
+  const limited = await persistentRateLimit({ action: "messages:create:user-project", identifier: `${user.id}:${id}`, limit: 80, windowMinutes: 60 });
+  if (limited) return limited;
   const { data: message, error } = await db.from("project_messages").insert({ project_id: id, author_user_id: user.id, author_role: role, author_name: name, body: messageBody }).select("id, author_role, author_name, body, created_at").single();
   if (error) return NextResponse.json({ error: error.message }, { status: 400 }); return NextResponse.json({ message });
 }

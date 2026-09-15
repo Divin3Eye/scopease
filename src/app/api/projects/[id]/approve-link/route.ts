@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { persistentRateLimit } from "@/lib/abuse-protection";
 import { createProjectApprovalInvitation, inviteExpiryDays } from "@/lib/approval-security";
 import { supabaseServer } from "@/lib/supabase";
 import { secureMutation } from "@/lib/security";
@@ -14,6 +15,10 @@ export async function POST(req: Request, { params }: { params: Promise<{ id: str
 
   const { data: project } = await sb.from("projects").select("id, client_name, client_email, scope_text, base_price_usd, revisions_included").eq("id", id).eq("owner_id", user.id).single();
   if (!project) return NextResponse.json({ error: "Project not found." }, { status: 404 });
+  const limitedByProject = await persistentRateLimit({ action: "projects:approve-link:project", identifier: `${user.id}:${id}`, limit: 6, windowMinutes: 60 });
+  if (limitedByProject) return limitedByProject;
+  const limitedByClient = await persistentRateLimit({ action: "projects:approve-link:client-email", identifier: project.client_email, limit: 10, windowMinutes: 24 * 60 });
+  if (limitedByClient) return limitedByClient;
   const body = await req.json().catch(() => ({}));
   const days = inviteExpiryDays(body.expires_in_days);
   const invite = await createProjectApprovalInvitation(project, user.id, days);

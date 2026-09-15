@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { apiError } from "@/lib/api";
+import { persistentRateLimit } from "@/lib/abuse-protection";
 import { createRazorpayPaymentLink } from "@/lib/razorpay";
 import { supabaseServer } from "@/lib/supabase";
 import { secureMutation } from "@/lib/security";
@@ -20,6 +21,8 @@ export async function POST(req: Request) {
       data: { user },
     } = await sb.auth.getUser();
     if (!user?.email) return NextResponse.json({ error: "Login required" }, { status: 401 });
+    const limited = await persistentRateLimit({ action: "billing:pro:user", identifier: user.id, limit: 5, windowMinutes: 60 });
+    if (limited) return limited;
 
     await sb.from("profiles").upsert({ id: user.id, email: user.email });
     const { data: profile } = await sb.from("profiles").select("plan").eq("id", user.id).single();

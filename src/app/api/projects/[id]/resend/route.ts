@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { persistentRateLimit } from "@/lib/abuse-protection";
 import { supabaseAdmin, supabaseServer } from "@/lib/supabase";
 import { audit, inviteExpiryDays, newInviteToken } from "@/lib/approval-security";
 import { sendEmail } from "@/lib/email";
@@ -14,6 +15,10 @@ export async function POST(req: Request, { params }: { params: Promise<{ id: str
   if (!user) return NextResponse.json({ error: "Login required" }, { status: 401 });
   const { data: p } = await sb.from("projects").select("*").eq("id", id).eq("owner_id", user.id).single();
   if (!p) return NextResponse.json({ error: "Not found" }, { status: 404 });
+  const limitedByProject = await persistentRateLimit({ action: "projects:resend:project", identifier: `${user.id}:${id}`, limit: 5, windowMinutes: 60 });
+  if (limitedByProject) return limitedByProject;
+  const limitedByClient = await persistentRateLimit({ action: "projects:resend:client-email", identifier: p.client_email, limit: 8, windowMinutes: 24 * 60 });
+  if (limitedByClient) return limitedByClient;
 
   const body = await req.json().catch(() => ({}));
   const days = inviteExpiryDays(body.expires_in_days);

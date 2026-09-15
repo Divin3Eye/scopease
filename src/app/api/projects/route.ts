@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { apiError } from "@/lib/api";
+import { persistentRateLimit } from "@/lib/abuse-protection";
 import { createProjectApprovalInvitation, inviteExpiryDays } from "@/lib/approval-security";
 import { supabaseServer } from "@/lib/supabase";
 import { secureMutation } from "@/lib/security";
@@ -21,6 +22,10 @@ export async function POST(req: Request) {
   const base_price_usd = money(b.base_price_usd, "Base price");
   const revisions_included = b.revisions_included === undefined ? 2 : nonNegativeInteger(b.revisions_included, "Included revisions", 1000);
   const approval_expires_in_days = inviteExpiryDays(b.approval_expires_in_days);
+  const limitedByUser = await persistentRateLimit({ action: "projects:create:user", identifier: user.id, limit: 8, windowMinutes: 60 });
+  if (limitedByUser) return limitedByUser;
+  const limitedByClient = await persistentRateLimit({ action: "projects:create:client-email", identifier: client_email, limit: 12, windowMinutes: 24 * 60 });
+  if (limitedByClient) return limitedByClient;
 
   const { data: existing } = await sb.from("projects").select("id").eq("owner_id", user.id).eq("archived", false);
   const { data: profile } = await sb.from("profiles").select("plan").eq("id", user.id).single();
