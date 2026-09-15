@@ -72,7 +72,7 @@ export default async function Dashboard() {
   return (
     <div className="mx-auto max-w-6xl space-y-6 pb-10">
       <DashboardHeader count={live.length} />
-      <DashboardAnnouncements initial={visibleNotifications} canCreate={canCreateNotifications} />
+      <DashboardAnnouncements initial={visibleNotifications} canCreate={canCreateNotifications} showComposer={false} />
 
       <section className="grid gap-3 sm:grid-cols-3" aria-label="Workspace summary">
         <Summary label="Live projects" value={String(live.length)} detail={live.length ? "Active files" : "Ready to start"} tone="blue" />

@@ -15,9 +15,11 @@ type Announcement = {
 export default function DashboardAnnouncements({
   initial,
   canCreate,
+  showComposer = true,
 }: {
   initial: Announcement[];
   canCreate: boolean;
+  showComposer?: boolean;
 }) {
   const [announcements, setAnnouncements] = useState(initial);
   const [open, setOpen] = useState(false);
@@ -82,7 +84,7 @@ export default function DashboardAnnouncements({
         </div>
       ))}
 
-      {canCreate && (
+      {canCreate && showComposer && (
         <div className="rounded-[20px] border border-dashed border-[rgba(23,34,29,.16)] bg-[#fbf8f2] p-4">
           <button type="button" onClick={() => setOpen((value) => !value)} className="inline-flex cursor-pointer items-center gap-2 text-sm font-semibold text-[#315cff]">
             <Plus className="h-4 w-4" /> {open ? "Close announcement composer" : "Announce something on dashboard"}
