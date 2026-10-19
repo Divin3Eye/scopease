@@ -29,8 +29,8 @@ export const metadata: Metadata = {
 const faqs = [
   { question: "What is freelance scope creep software?", answer: "Freelance scope creep software helps you document the original agreement, get client approval, price new requests, and keep invoices tied to approved work. Scopease is built specifically for that workflow." },
   { question: "How does Scopease help prevent scope creep?", answer: "Scopease gives the client a clear approval link for the original scope. When a new request arrives, you can turn it into a change order with a price and timeline impact before doing the extra work." },
-  { question: "Does my client need to create an account?", answer: "Clients can review the approval link first and then verify their email to approve, decline, or request a change. This keeps the process secure without making the client learn a complicated project-management tool." },
-  { question: "Can Scopease create invoices?", answer: "Yes. Scopease generates invoices from the original scope and approved change orders, so your invoice reflects the work both sides agreed to. Payment processing and payment status can be connected separately." },
+  { question: "Does my client need to create an account?", answer: "Only your client's email can approve. They sign in with the email you set on the approval link." },
+  { question: "Can Scopease create invoices?", answer: "Yes. Scopease generates invoices from the original scope and approved change orders, so your invoice reflects the work both sides agreed to. Scopease does not collect payment from your clients. You collect payment your usual way. Razorpay is only used for your own Pro subscription." },
   { question: "Is Scopease a contract or escrow service?", answer: "No. Scopease is a scope management and invoicing workflow. It keeps a useful record of agreements and decisions, but it does not guarantee payment, replace a contract, or hold money in escrow." },
 ];
 

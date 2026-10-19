@@ -4,6 +4,7 @@ import { Card, EmptyState, Notice, StatusPill } from "@/components/ui";
 import DismissibleNotice from "@/components/dismissible-notice";
 import DashboardAnnouncements from "@/components/dashboard-announcements";
 import DashboardProjectList from "@/components/dashboard-project-list";
+import NewProjectButton from "@/components/new-project-button";
 import { isScopeaseAdmin } from "@/lib/admin";
 import {
   ArrowRight,
@@ -59,19 +60,19 @@ export default async function Dashboard() {
   ([...(projects ?? []), ...(clientProjects ?? [])] as Project[]).forEach((project) => merged.set(project.id, project));
   const list = [...merged.values()];
   const ownedProjects = (projects ?? []) as Project[];
-  const ownedLive = ownedProjects.filter((project) => !project.archived);
   const live = list.filter((project) => !project.archived);
   const needsAttention = live.filter((project) => project.status === "Draft" || project.status === "Awaiting Approval");
   const approved = live.filter((project) => ["Active", "Ready to Invoice", "Completed"].includes(project.status));
   const approvedValue = approved.reduce((sum, project) => sum + Number(project.base_price_usd), 0);
   const isStarter = plan !== "pro";
+  const upgradeBlocked = isStarter && ownedProjects.length >= 1;
   const dismissed = new Set((dismissals ?? []).map((item) => item.notification_id));
   const visibleNotifications = (notifications ?? []).filter((item) => item.kind === "forever" || !dismissed.has(item.id));
   const canCreateNotifications = isScopeaseAdmin(user.email);
 
   return (
     <div className="mx-auto max-w-6xl space-y-6 pb-10">
-      <DashboardHeader count={live.length} />
+      <DashboardHeader count={live.length} upgradeBlocked={upgradeBlocked} />
       <DashboardAnnouncements initial={visibleNotifications} canCreate={canCreateNotifications} showComposer={false} />
 
       <section className="grid gap-3 sm:grid-cols-3" aria-label="Workspace summary">
@@ -80,9 +81,9 @@ export default async function Dashboard() {
         <Summary label="Approved value" value={fmtUSD(approvedValue)} detail="Ready to defend" tone="green" />
       </section>
 
-      {isStarter && ownedLive.length >= 1 && (
+      {upgradeBlocked && (
         <DismissibleNotice>
-          <strong>Starter plan:</strong> one active project. Archive a project before starting another.
+          <strong>Free plan:</strong> one project is in use. Hidden or deleted projects still count. Upgrade to Pro for unlimited projects.
         </DismissibleNotice>
       )}
 
@@ -93,9 +94,9 @@ export default async function Dashboard() {
             title="Start with the commitment"
             body="Add a client, write the scope, set the USD price, then send a simple approval link."
             action={
-              <Link href="/projects/new" className="inline-flex min-h-11 cursor-pointer items-center gap-2 rounded-xl bg-[#315cff] px-5 text-sm font-semibold text-white transition hover:bg-[#2447c9]">
+              <NewProjectButton blocked={upgradeBlocked} className="inline-flex min-h-11 cursor-pointer items-center gap-2 rounded-xl bg-[#315cff] px-5 text-sm font-semibold text-white transition hover:bg-[#2447c9]">
                 <Plus className="h-4 w-4" /> Create your first project
-              </Link>
+              </NewProjectButton>
             }
           />
         </div>
@@ -124,14 +125,14 @@ export default async function Dashboard() {
             )}
           </section>
 
-          <DashboardProjectList projects={list} />
+          <DashboardProjectList projects={list} upgradeBlocked={upgradeBlocked} />
         </>
       )}
     </div>
   );
 }
 
-function DashboardHeader({ count }: { count: number }) {
+function DashboardHeader({ count, upgradeBlocked }: { count: number; upgradeBlocked?: boolean }) {
   return (
     <header className="relative overflow-hidden rounded-[28px] border border-[rgba(23,34,29,.09)] bg-[#fbf8f2] p-5 shadow-[0_4px_10px_rgba(23,34,29,.05),0_18px_48px_rgba(23,34,29,.09)] sm:p-6">
       <div className="absolute inset-0 opacity-60 [background-image:linear-gradient(rgba(49,92,255,.08)_1px,transparent_1px),linear-gradient(90deg,rgba(49,92,255,.08)_1px,transparent_1px)] [background-size:32px_32px]" aria-hidden />
@@ -146,9 +147,9 @@ function DashboardHeader({ count }: { count: number }) {
           <Link href="/account/settings" aria-label="Account settings" className="inline-flex min-h-12 cursor-pointer items-center justify-center gap-2 rounded-xl border border-[rgba(23,34,29,.12)] bg-white/80 px-4 text-sm font-semibold text-[#17221d] transition hover:bg-white">
             <Settings className="h-4 w-4" /> Settings
           </Link>
-          <Link href="/projects/new" className="inline-flex min-h-12 min-w-40 cursor-pointer items-center justify-center gap-2 rounded-xl bg-[#315cff] px-5 text-sm font-semibold text-white shadow-[0_10px_24px_rgba(49,92,255,.26)] transition hover:-translate-y-0.5 hover:bg-[#2447c9]">
+          <NewProjectButton blocked={Boolean(upgradeBlocked)} className="inline-flex min-h-12 min-w-40 cursor-pointer items-center justify-center gap-2 rounded-xl bg-[#315cff] px-5 text-sm font-semibold text-white shadow-[0_10px_24px_rgba(49,92,255,.26)] transition hover:-translate-y-0.5 hover:bg-[#2447c9]">
             <Plus className="h-4 w-4" /> New project
-          </Link>
+          </NewProjectButton>
         </div>
       </div>
     </header>

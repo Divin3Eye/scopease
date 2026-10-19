@@ -1,15 +1,17 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
 import { ArrowLeft, ArrowRight, BadgeDollarSign, FileText, Mail, RotateCcw, UserRound } from "lucide-react";
 import { Button, Notice } from "@/components/ui";
+import UpgradeWall from "@/components/upgrade-wall";
 
 export default function NewProject() {
   const router = useRouter();
   const [err, setErr] = useState("");
   const [loading, setLoading] = useState(false);
+  const [wallOpen, setWallOpen] = useState(false);
   const [form, setForm] = useState({
     client_name: "",
     client_email: "",
@@ -18,6 +20,15 @@ export default function NewProject() {
     revisions_included: "2",
     approval_expires_in_days: "2",
   });
+
+  useEffect(() => {
+    fetch("/api/projects", { cache: "no-store" })
+      .then((res) => res.json())
+      .then((data) => {
+        if (data?.blocked) setWallOpen(true);
+      })
+      .catch(() => {});
+  }, []);
 
   async function createProject(e: React.FormEvent) {
     e.preventDefault();
@@ -36,6 +47,10 @@ export default function NewProject() {
       });
       const data = await res.json();
       if (!res.ok) {
+        if (data.code === "upgrade_wall") {
+          setWallOpen(true);
+          return;
+        }
         setErr(data.error ?? "Failed");
         return;
       }
@@ -47,6 +62,7 @@ export default function NewProject() {
 
   return (
     <div className="mx-auto max-w-6xl space-y-5 pb-10">
+      <UpgradeWall open={wallOpen} onClose={() => setWallOpen(false)} />
       <Link href="/dashboard" className="inline-flex cursor-pointer items-center gap-2 text-sm font-semibold text-[#315cff] underline-offset-4 hover:underline">
         <ArrowLeft className="h-4 w-4" /> Dashboard
       </Link>

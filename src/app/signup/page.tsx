@@ -5,6 +5,7 @@ import Link from "next/link";
 import { Suspense, useEffect, useMemo, useState } from "react";
 import { ArrowRight, BadgeCheck, FileCheck2, MailCheck, Receipt } from "lucide-react";
 import { Button, Input, Notice } from "@/components/ui";
+import { startProCheckout } from "@/lib/start-pro-checkout";
 import { createBrowser, createLinkClient } from "@/lib/supabase-browser";
 
 const configured = Boolean(
@@ -17,8 +18,10 @@ function SignupInner() {
   const router = useRouter();
   const params = useSearchParams();
   const supabase = useMemo(() => (configured ? createBrowser() : null), []);
-  const nextPath = params.get("next") ?? "/dashboard";
-  const isApprovalFlow = params.get("context") === "approval" || nextPath.startsWith("/a/");
+  const isProPlan = params.get("plan") === "pro";
+  const requestedNext = params.get("next") ?? "/dashboard";
+  const isApprovalFlow = params.get("context") === "approval" || requestedNext.startsWith("/a/");
+  const nextPath = isApprovalFlow ? requestedNext : isProPlan ? "/account/settings?upgrade=start" : requestedNext;
   const [email, setEmail] = useState(params.get("email") ?? "");
   const [password, setPassword] = useState("");
   const [loading, setLoading] = useState(false);
@@ -28,10 +31,20 @@ function SignupInner() {
   useEffect(() => {
     if (!configured) return;
     if (!supabase) return;
-    supabase.auth.getSession().then((result) => {
-      if (result.data.session) router.replace(nextPath);
+    supabase.auth.getSession().then(async (result) => {
+      if (!result.data.session) return;
+      if (isProPlan) {
+        try {
+          await startProCheckout();
+          return;
+        } catch {
+          router.replace("/account/settings?upgrade=start");
+          return;
+        }
+      }
+      router.replace(nextPath);
     });
-  }, [nextPath, router, supabase]);
+  }, [isProPlan, nextPath, router, supabase]);
 
   if (!configured) {
     return (
@@ -64,15 +77,24 @@ function SignupInner() {
         access_token: data.session.access_token,
         refresh_token: data.session.refresh_token,
       });
+      if (isProPlan) {
+        try {
+          await startProCheckout();
+          return;
+        } catch {
+          router.push("/account/settings?upgrade=start");
+          return;
+        }
+      }
       router.push(nextPath);
     }
   }
 
   return (
     <AuthShell
-      eyebrow={isApprovalFlow ? "Client account" : "New workspace"}
-      title={isApprovalFlow ? "Create your client account." : "Create your Scopease account."}
-      sub={isApprovalFlow ? "Use the invited email so the proposal can unlock after sign-in." : "Start with a password so you do not need a magic link every time."}
+      eyebrow={isApprovalFlow ? "Client account" : isProPlan ? "Pro workspace" : "New workspace"}
+      title={isApprovalFlow ? "Create your client account." : isProPlan ? "Create your account, then start Pro." : "Create your Scopease account."}
+      sub={isApprovalFlow ? "Use the invited email so the proposal can unlock after sign-in." : isProPlan ? "Unlimited projects, change orders and approval history for $12/month. Cancel anytime." : "Start with a password so you do not need a magic link every time."}
     >
       {error && <Notice tone="error">{error}</Notice>}
       {sent ? (
@@ -95,10 +117,17 @@ function SignupInner() {
       )}
       <p className="text-center text-sm text-[#4d5650]">
         Already have an account?{" "}
-        <Link className="font-semibold text-[#315cff] underline-offset-4 hover:underline" href={`/login?next=${encodeURIComponent(nextPath)}${email ? `&email=${encodeURIComponent(email)}` : ""}${isApprovalFlow ? "&context=approval" : ""}`}>
+        <Link className="font-semibold text-[#315cff] underline-offset-4 hover:underline" href={`/login?next=${encodeURIComponent(nextPath)}${email ? `&email=${encodeURIComponent(email)}` : ""}${isApprovalFlow ? "&context=approval" : ""}${isProPlan ? "&plan=pro" : ""}`}>
           Log in
         </Link>
       </p>
+      {isProPlan && !isApprovalFlow && (
+        <p className="text-center text-sm text-[#4d5650]">
+          <Link className="font-semibold text-[#315cff] underline-offset-4 hover:underline" href="/signup">
+            Start on Free instead
+          </Link>
+        </p>
+      )}
     </AuthShell>
   );
 }

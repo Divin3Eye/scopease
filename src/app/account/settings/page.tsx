@@ -8,9 +8,14 @@ import { fmtUSD, PLAN_LABELS, PROJECT_SELECT, type Plan, type Project } from "@/
 import { redirect } from "next/navigation";
 import Link from "next/link";
 
-export default async function AccountSettings() {
+export default async function AccountSettings({
+  searchParams,
+}: {
+  searchParams?: Promise<{ upgrade?: string }>;
+}) {
   if (!isSupabaseConfigured()) return <Notice tone="warn">{setupHint}</Notice>;
 
+  const params = (await searchParams) ?? {};
   const sb = await supabaseServer();
   const {
     data: { user },
@@ -49,11 +54,11 @@ export default async function AccountSettings() {
             <p className="text-xs font-semibold uppercase text-[#81877f]">Subscription</p>
             <h2 className="mt-1 text-xl font-semibold text-[#17221d]">{PLAN_LABELS[plan]} workspace</h2>
             <p className="mt-1 text-sm leading-6 text-[#4d5650]">
-              {plan === "pro" ? "Unlimited active projects are enabled for this account." : "Starter includes one active project. Archive one before starting another."}
+              {plan === "pro" ? "Unlimited projects are enabled for this account." : "Free covers one project. Hidden or deleted projects still count."}
             </p>
           </div>
           {plan === "free" ? (
-            <UpgradeProButton />
+            <UpgradeProButton autoStart={params.upgrade === "start"} />
           ) : (
             <span className="rounded-full border border-[#cfe2cf] bg-[#f0f7f0] px-3 py-1 text-sm font-semibold text-[#406b43]">
               Pro active

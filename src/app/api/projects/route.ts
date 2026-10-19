@@ -6,7 +6,30 @@ import { supabaseServer } from "@/lib/supabase";
 import { secureMutation } from "@/lib/security";
 import { email, jsonBody, money, nonNegativeInteger, requiredText } from "@/lib/validation";
 
-// POST /api/projects — USD-only, Free = 1 active project
+export async function GET() {
+  try {
+    const sb = await supabaseServer();
+    const {
+      data: { user },
+    } = await sb.auth.getUser();
+    if (!user) return NextResponse.json({ error: "Login required" }, { status: 401 });
+    const [{ count }, { data: profile }] = await Promise.all([
+      sb.from("projects").select("id", { count: "exact", head: true }).eq("owner_id", user.id),
+      sb.from("profiles").select("plan").eq("id", user.id).single(),
+    ]);
+    const plan = profile?.plan === "pro" ? "pro" : "free";
+    const ownedCount = count ?? 0;
+    return NextResponse.json({
+      plan,
+      ownedCount,
+      blocked: plan === "free" && ownedCount >= 1,
+    });
+  } catch (error) {
+    return apiError(error);
+  }
+}
+
+// POST /api/projects — USD-only, Free = 1 project including hidden/deleted
 export async function POST(req: Request) {
  try { const sb = await supabaseServer();
   const blocked = secureMutation(req, "projects:create", 12);
@@ -27,10 +50,10 @@ export async function POST(req: Request) {
   const limitedByClient = await persistentRateLimit({ action: "projects:create:client-email", identifier: client_email, limit: 12, windowMinutes: 24 * 60 });
   if (limitedByClient) return limitedByClient;
 
-  const { data: existing } = await sb.from("projects").select("id").eq("owner_id", user.id).eq("archived", false);
+  const { count: ownedCount } = await sb.from("projects").select("id", { count: "exact", head: true }).eq("owner_id", user.id);
   const { data: profile } = await sb.from("profiles").select("plan").eq("id", user.id).single();
-  if (profile?.plan === "free" && (existing?.length ?? 0) >= 1)
-    return NextResponse.json({ error: "Starter plan: 1 active project. Archive your current project first." }, { status: 402 });
+  if (profile?.plan !== "pro" && (ownedCount ?? 0) >= 1)
+    return NextResponse.json({ error: "Your free project is in use.", code: "upgrade_wall" }, { status: 402 });
 
   const { data, error } = await sb.from("projects").insert({
     owner_id: user.id,

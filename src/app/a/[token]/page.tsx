@@ -8,7 +8,11 @@ import ClientChangeForm from "./client-change-form";
 import { Card, Notice } from "@/components/ui";
 import ProjectMessages from "@/components/project-messages";
 
-export const metadata: Metadata = { title: "Scopease approval invitation", description: "Sign in and verify your email to review this approval invitation." };
+export const metadata: Metadata = {
+  title: "Review and approve | Scopease",
+  description: "Review and approve project scope on Scopease.",
+  robots: "noindex",
+};
 
 export default async function ScopeApproval({ params }: { params: Promise<{ token: string }> }) {
   const { token } = await params;

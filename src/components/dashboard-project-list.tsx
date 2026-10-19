@@ -5,6 +5,7 @@ import Link from "next/link";
 import { ArrowRight, Search } from "lucide-react";
 import { fmtUSD, STATUSES, type Project, type ProjectStatus } from "@/lib/types";
 import { StatusPill } from "@/components/ui";
+import NewProjectButton from "@/components/new-project-button";
 
 type Filter = "All" | ProjectStatus | "Trash";
 
@@ -19,7 +20,7 @@ const nextAction = (project: Project) => {
   return "View receipt";
 };
 
-export default function DashboardProjectList({ projects }: { projects: Project[] }) {
+export default function DashboardProjectList({ projects, upgradeBlocked = false }: { projects: Project[]; upgradeBlocked?: boolean }) {
   const [query, setQuery] = useState("");
   const [filter, setFilter] = useState<Filter>("All");
 
@@ -48,9 +49,9 @@ export default function DashboardProjectList({ projects }: { projects: Project[]
           <p className="text-xs font-semibold uppercase text-[#81877f]">Project command center</p>
           <h2 id="all-projects-heading" className="mt-1 text-2xl font-semibold text-[#17221d]">All projects</h2>
         </div>
-        <Link href="/projects/new" className="inline-flex min-h-10 cursor-pointer items-center gap-1.5 rounded-xl bg-[#315cff] px-4 text-sm font-semibold text-white transition hover:bg-[#2447c9]">
+        <NewProjectButton blocked={upgradeBlocked} className="inline-flex min-h-10 cursor-pointer items-center gap-1.5 rounded-xl bg-[#315cff] px-4 text-sm font-semibold text-white transition hover:bg-[#2447c9]">
           New project <ArrowRight className="h-4 w-4" />
-        </Link>
+        </NewProjectButton>
       </div>
 
       <div className="mt-4 grid gap-3 lg:grid-cols-[minmax(240px,1fr)_auto] lg:items-center">

@@ -5,6 +5,7 @@ import Link from "next/link";
 import { Suspense, useEffect, useMemo, useState } from "react";
 import { ArrowRight, BadgeCheck, FileCheck2, KeyRound, Loader2, MailCheck, Receipt } from "lucide-react";
 import { Button, Input, Notice } from "@/components/ui";
+import { startProCheckout } from "@/lib/start-pro-checkout";
 import { createBrowser, createLinkClient } from "@/lib/supabase-browser";
 
 const configured = Boolean(
@@ -18,8 +19,10 @@ function LoginInner() {
   const params = useSearchParams();
   const supabase = useMemo(() => (configured ? createBrowser() : null), []);
 
-  const nextPath = params.get("next") ?? "/dashboard";
-  const isApprovalFlow = params.get("context") === "approval" || nextPath.startsWith("/a/");
+  const isProPlan = params.get("plan") === "pro";
+  const requestedNext = params.get("next") ?? "/dashboard";
+  const isApprovalFlow = params.get("context") === "approval" || requestedNext.startsWith("/a/");
+  const nextPath = isApprovalFlow ? requestedNext : isProPlan ? "/account/settings?upgrade=start" : requestedNext;
   const [email, setEmail] = useState(params.get("email") ?? "");
   const [password, setPassword] = useState("");
   const [magicOpen, setMagicOpen] = useState(false);
@@ -30,10 +33,20 @@ function LoginInner() {
   useEffect(() => {
     if (!configured) return;
     if (!supabase) return;
-    supabase.auth.getSession().then((result) => {
-      if (result.data.session) router.replace(nextPath);
+    supabase.auth.getSession().then(async (result) => {
+      if (!result.data.session) return;
+      if (isProPlan) {
+        try {
+          await startProCheckout();
+          return;
+        } catch {
+          router.replace("/account/settings?upgrade=start");
+          return;
+        }
+      }
+      router.replace(nextPath);
     });
-  }, [nextPath, router, supabase]);
+  }, [isProPlan, nextPath, router, supabase]);
 
   const friendlyError = (() => {
     if (!error) return "";
@@ -67,7 +80,13 @@ function LoginInner() {
     });
     setLoading("none");
     if (err) setError(err.message);
-    else router.push(nextPath);
+    else if (isProPlan) {
+      try {
+        await startProCheckout();
+      } catch {
+        router.push("/account/settings?upgrade=start");
+      }
+    } else router.push(nextPath);
   }
 
   async function sendMagicLink(e: React.FormEvent) {
@@ -149,7 +168,7 @@ function LoginInner() {
 
           <p className="text-center text-sm text-[#4d5650]">
             New to Scopease?{" "}
-            <Link className="font-semibold text-[#315cff] underline-offset-4 hover:underline" href={`/signup?next=${encodeURIComponent(nextPath)}${email ? `&email=${encodeURIComponent(email)}` : ""}${isApprovalFlow ? "&context=approval" : ""}`}>
+            <Link className="font-semibold text-[#315cff] underline-offset-4 hover:underline" href={`/signup?next=${encodeURIComponent(nextPath)}${email ? `&email=${encodeURIComponent(email)}` : ""}${isApprovalFlow ? "&context=approval" : ""}${isProPlan ? "&plan=pro" : ""}`}>
               Create an account
             </Link>
           </p>
