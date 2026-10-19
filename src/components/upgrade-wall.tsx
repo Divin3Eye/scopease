@@ -26,7 +26,7 @@ export default function UpgradeWall({
   async function goPro() {
     setLoading(true);
     setError("");
-    void logProductEvent("upgrade_wall_click");
+    await logProductEvent("upgrade_wall_click");
     try {
       await startProCheckout();
     } catch (err) {

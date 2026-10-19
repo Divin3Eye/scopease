@@ -7,8 +7,9 @@ export async function logProductEvent(event: "upgrade_wall_shown" | "upgrade_wal
       data: { user },
     } = await sb.auth.getUser();
     if (!user) return;
-    await sb.from("events").insert({ user_id: user.id, event });
-  } catch {
-    // Analytics must never block the UI.
+    const { error } = await sb.from("events").insert({ user_id: user.id, event });
+    if (error) console.error("events insert failed", error.message);
+  } catch (err) {
+    console.error("events insert failed", err);
   }
 }
